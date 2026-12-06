@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strata BPA Studio — Palo Alto Networks NGFW Best Practice Assessment</title>
+  <!-- Tailwind CSS CDN per zero-build deployment su GitHub Pages -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter per estetica enterprise ad alta leggibilità -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            pan: {
+              orange: '#FA582D',
+              orangeDark: '#D93E16',
+              cyan: '#00C0E8',
+              bg: '#090E1A',
+              surface: '#0F1629',
+              card: '#131C33',
+              border: '#1E2D4D'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & utility styles */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #090E1A; }
+    ::-webkit-scrollbar-thumb { background: #263659; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FA582D; }
+
+    .gauge-ring {
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.4s ease;
+    }
+
+    /* Stili di stampa esecutiva (Salva PDF) */
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 11px !important;
+      }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      .print-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+        margin-bottom: 10px !important;
+      }
+      .print-text-dark { color: #0f172a !important; }
+      .print-text-muted { color: #475569 !important; }
+      .check-details-panel { display: block !important; border-top: 1px solid #e2e8f0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-pan-bg text-slate-100 font-sans antialiased min-h-screen selection:bg-pan-orange/30 selection:text-white">
+
+  <!-- ====================================================================== -->
+  <!-- INTESTAZIONE ENTERPRISE STRATA CLOUD MANAGER                           -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-pan-border bg-pan-surface/95 backdrop-blur-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-pan-orange to-pan-orangeDark flex items-center justify-center shadow-lg shadow-pan-orange/25 shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-pan-orange">Palo Alto Networks</span>
+            <span class="text-slate-600">•</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-pan-cyan/10 text-pan-cyan border border-pan-cyan/30">
+              Strata Posture API v1 • Guida 1261455
+            </span>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            Strata BPA Studio — NGFW Best Practice Assessment
+          </h1>
+        </div>
+      </div>
+
+      <!-- Azioni Globali Rapide -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-load-demo" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-100 border border-pan-border transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          Carica Demo PA-450 (PAN-OS 11.2.3)
+        </button>
+
+        <button id="btn-quick-upload" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-md shadow-pan-orange/20 transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
+          </svg>
+          Carica TSF / XML / JSON
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra di Navigazione Schede -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto border-t border-pan-border/60" aria-label="Navigazione Principale">
+      <button data-tab="dashboard" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-pan-orange text-white bg-white/[0.03] whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>1. Report &amp; Best Practices</span>
+        <span id="nav-checks-badge" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-pan-orange/20 text-pan-orange font-bold">45</span>
+      </button>
+
+      <button data-tab="ingest" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <span>2. Input TSF (.tgz) / XML / JSON</span>
+      </button>
+
+      <button data-tab="api" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-all cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+        </svg>
+        <span>3. Strata Posture API &amp; Script (1261455)</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Input File Nascosto Universale -->
+  <input id="global-file-input" type="file" accept=".tgz,.gz,.tar,.xml,.json" class="hidden" />
+
+  <!-- ====================================================================== -->
+  <!-- CONTENUTO PRINCIPALE                                                   -->
+  <!-- ====================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Intestazione solo per Stampa / PDF -->
+    <div class="hidden print-only border-b-2 border-slate-800 pb-4 mb-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-orange-600">Palo Alto Networks — Strata BPA Studio</p>
+          <h1 class="text-2xl font-extrabold text-slate-900">Executive NGFW Best Practice Assessment Report</h1>
+        </div>
+        <p id="print-timestamp" class="text-xs text-slate-600"></p>
+      </div>
+    </div>
+
+    <!-- Banner Notifiche / Avanzamento Estrazione TSF -->
+    <div id="status-banner" class="hidden rounded-xl p-4 border flex items-start justify-between gap-3 no-print">
+      <div class="flex items-start gap-3">
+        <div id="status-icon" class="mt-0.5 shrink-0"></div>
+        <div>
+          <p id="status-title" class="text-sm font-semibold"></p>
+          <p id="status-message" class="text-xs opacity-90 mt-0.5"></p>
+        </div>
+      </div>
+      <button id="status-close" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer">
+        Chiudi
+      </button>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- BARRA IDENTITÀ NGFW & EXPORT MULTI-FORMATO (Sempre Visibile)         -->
+    <!-- ==================================================================== -->
+    <section class="rounded-2xl bg-pan-surface border border-pan-border p-4 sm:p-5 shadow-xl print-card">
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-4">
+          <div class="w-12 h-12 rounded-xl bg-pan-card border border-pan-border flex items-center justify-center shrink-0 no-print">
+            <svg class="w-6 h-6 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="2" y="3" width="20" height="7" rx="2" />
+              <rect x="2" y="14" width="20" height="7" rx="2" />
+              <circle cx="6" cy="6.5" r="1" fill="currentColor" />
+              <circle cx="6" cy="17.5" r="1" fill="currentColor" />
+              <path stroke-linecap="round" d="M11 6.5h7M11 17.5h7" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="meta-hostname" class="text-lg sm:text-xl font-extrabold text-white print-text-dark">PA450-HQ-EDGE-01</h2>
+              <span id="meta-model-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-orange/15 text-pan-orange border border-pan-orange/30">
+                PA-450 (Family 400)
+              </span>
+              <span id="meta-version-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-cyan/15 text-pan-cyan border border-pan-cyan/30">
+                PAN-OS 11.2.3
+              </span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 print-text-muted">
+              <span><strong class="text-slate-200 print-text-dark">Serial:</strong> <span id="meta-serial" class="font-mono">021201089451</span></span>
+              <span><strong class="text-slate-200 print-text-dark">Motore:</strong> <span id="meta-origin">Analisi Locale PAN-OS (Demo PA-450)</span></span>
+              <span><strong class="text-slate-200 print-text-dark">Sorgente:</strong> <span id="meta-filename" class="font-mono">tsf_PA450-HQ-EDGE-01.tgz</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti Esportazione -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button id="btn-download-xml" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-200 border border-pan-border transition-colors cursor-pointer"
+            title="Scarica il file running-config.xml estratto dal TSF">
+            <svg class="w-3.5 h-3.5 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+            </svg>
+            Scarica running-config.xml
+          </button>
+
+          <button id="btn-export-csv" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer"
+            title="Esporta CSV compatibile Excel e PowerShell Guida 1261455">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+            </svg>
+            Esporta CSV Excel
+          </button>
+
+          <button id="btn-export-json" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-200 border border-pan-border transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            JSON Report
+          </button>
+
+          <button id="btn-print-pdf" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-200 border border-pan-border transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            Stampa / Salva PDF
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 1: EXECUTIVE DASHBOARD & 45 BEST PRACTICES                       -->
+    <!-- ==================================================================== -->
+    <div id="tab-dashboard" class="tab-panel space-y-6">
+
+      <!-- Griglia KPI + Gauge Circolare + Barre Categorie -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Colonna 1: Gauge Conformità BPA -->
+        <div class="lg:col-span-4 rounded-2xl bg-pan-surface border border-pan-border p-5 flex flex-col items-center justify-center text-center shadow-lg print-card">
+          <div class="relative w-36 h-36 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 128 128">
+              <circle cx="64" cy="64" r="52" stroke="#1E2D4D" stroke-width="11" fill="none" />
+              <circle id="kpi-gauge-circle" class="gauge-ring" cx="64" cy="64" r="52"
+                stroke="#FA582D" stroke-width="11" stroke-linecap="round" fill="none"
+                stroke-dasharray="326.72" stroke-dashoffset="163" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="kpi-score-pct" class="text-3xl font-extrabold text-white print-text-dark">0%</span>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 print-text-muted">BPA Score</span>
+            </div>
+          </div>
+          <span id="kpi-posture-badge" class="mt-3 px-3 py-1 rounded-full text-xs font-semibold border">
+            Valutazione in corso
+          </span>
+          <p class="mt-2 text-xs text-slate-400 print-text-muted max-w-xs">
+            Rapporto tra controlli conformi (<strong class="text-emerald-400">PASS</strong>) sul totale dei controlli PAN-OS applicabili.
+          </p>
+        </div>
+
+        <!-- Colonna 2: Contatori Verdetto + Breakdown Severità -->
+        <div class="lg:col-span-4 rounded-2xl bg-pan-surface border border-pan-border p-5 flex flex-col justify-between shadow-lg print-card">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 print-text-muted mb-3">Riepilogo Esiti Controlli</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/25 p-3">
+                <span class="text-xs font-medium text-emerald-300">Conformi (PASS)</span>
+                <p id="kpi-pass-count" class="text-2xl font-extrabold text-emerald-400 mt-0.5">0</p>
+              </div>
+              <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3">
+                <span class="text-xs font-medium text-rose-300">Non Conformi (FAIL)</span>
+                <p id="kpi-fail-count" class="text-2xl font-extrabold text-rose-400 mt-0.5">0</p>
+              </div>
+              <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3">
+                <span class="text-xs font-medium text-amber-300">Attenzione (WARN)</span>
+                <p id="kpi-warn-count" class="text-2xl font-extrabold text-amber-400 mt-0.5">0</p>
+              </div>
+              <div class="rounded-xl bg-pan-orange/15 border border-pan-orange/35 p-3">
+                <span class="text-xs font-medium text-orange-300">Critical Fails</span>
+                <p id="kpi-crit-count" class="text-2xl font-extrabold text-pan-orange mt-0.5">0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown Non Conformità per Severità -->
+          <div class="mt-4 pt-3 border-t border-pan-border/80">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span class="font-semibold">Gap Aperti per Severità (FAIL + WARN)</span>
+              <span id="kpi-total-checks" class="font-mono">45 check</span>
+            </div>
+            <div id="severity-pills-row" class="grid grid-cols-4 gap-2 text-center"></div>
+          </div>
+        </div>
+
+        <!-- Colonna 3: Avanzamento per Dominio Architetturale -->
+        <div class="lg:col-span-4 rounded-2xl bg-pan-surface border border-pan-border p-5 shadow-lg print-card">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 print-text-muted mb-3.5">
+            Conformità per Dominio PAN-OS (5 Aree)
+          </h3>
+          <div id="category-bars-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Barra Filtri Avanzati & Ricerca -->
+      <section class="rounded-2xl bg-pan-surface border border-pan-border p-4 shadow-lg no-print">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <!-- Search input -->
+          <div class="md:col-span-4 relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
+            </svg>
+            <input id="filter-search" type="text" placeholder="Cerca ID, regola, oggetto, App-ID, CIS..."
+              class="w-full pl-10 pr-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pan-cyan" />
+          </div>
+
+          <!-- Filtro Dominio -->
+          <div class="md:col-span-2">
+            <select id="filter-category" aria-label="Filtra per Categoria"
+              class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pan-cyan">
+              <option value="ALL">Tutte le Aree (5)</option>
+              <option value="Policies">Policies</option>
+              <option value="Objects">Objects</option>
+              <option value="Network">Network</option>
+              <option value="Device">Device &amp; Mgmt</option>
+              <option value="Telemetry & HA">Telemetry &amp; HA</option>
+            </select>
+          </div>
+
+          <!-- Filtro Verdetto -->
+          <div class="md:col-span-2">
+            <select id="filter-verdict" aria-label="Filtra per Esito"
+              class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pan-cyan">
+              <option value="ALL">Tutti gli Esiti</option>
+              <option value="FAIL">Solo FAIL</option>
+              <option value="WARNING">Solo WARNING</option>
+              <option value="NON_PASS">FAIL + WARNING</option>
+              <option value="PASS">Solo PASS</option>
+            </select>
+          </div>
+
+          <!-- Filtro Severità -->
+          <div class="md:col-span-2">
+            <select id="filter-severity" aria-label="Filtra per Severità"
+              class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pan-cyan">
+              <option value="ALL">Tutte le Severità</option>
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <!-- Azioni Espandi / Comprimi -->
+          <div class="md:col-span-2 flex items-center justify-end gap-1.5">
+            <button id="btn-expand-all" type="button"
+              class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-300 border border-pan-border transition-colors cursor-pointer">
+              Espandi tutti
+            </button>
+            <button id="btn-collapse-all" type="button"
+              class="px-2.5 py-2 rounded-xl text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-300 border border-pan-border transition-colors cursor-pointer">
+              Comprimi
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <span id="filtered-counter-text">Visualizzati 45 controlli su 45</span>
+          <button id="btn-reset-filters" type="button" class="text-pan-cyan hover:underline cursor-pointer">
+            Reimposta filtri di ricerca
+          </button>
+        </div>
+      </section>
+
+      <!-- Elenco Schede Espandibili delle Best Practices -->
+      <section id="checks-list-container" class="space-y-3"></section>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 2: INPUT TSF (.TGZ / .TAR.GZ / .TAR), .XML, .JSON                -->
+    <!-- ==================================================================== -->
+    <div id="tab-ingest" class="tab-panel hidden space-y-6 no-print">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Dropzone Interattiva -->
+        <div class="lg:col-span-7 rounded-2xl bg-pan-surface border border-pan-border p-6 shadow-xl">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            Analisi Locale Air-Gapped del Tech Support File (TSF)
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">
+            Decompressione nativa GZIP (<code class="text-pan-cyan">DecompressionStream</code>) e decodifica blocchi TAR USTAR/POSIX/LongLink direttamente nella RAM del tuo browser. Nessun dato sensibile viene inviato a server terzi.
+          </p>
+
+          <div id="dropzone-box"
+            class="mt-5 border-2 border-dashed border-pan-border hover:border-pan-orange rounded-2xl p-8 sm:p-10 text-center transition-all bg-pan-bg/60 cursor-pointer group">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-pan-card border border-pan-border flex items-center justify-center group-hover:scale-105 transition-transform">
+              <svg class="w-8 h-8 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p class="mt-4 text-sm sm:text-base font-bold text-white">
+              Trascina qui il Tech Support File NGFW (<span class="text-pan-orange">.tgz</span> / <span class="text-pan-orange">.tar.gz</span>)
+            </p>
+            <p class="mt-1 text-xs text-slate-400">
+              oppure file <code class="text-slate-200">running-config.xml</code>, <code class="text-slate-200">.xml.gz</code> o <code class="text-slate-200">bpa-result.json</code> (dalle Posture API)
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-3">
+              <span class="px-4 py-2 rounded-xl text-xs font-bold bg-pan-orange text-white shadow-md">
+                Sfoglia File dal Computer
+              </span>
+            </div>
+          </div>
+
+          <!-- Formati supportati -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-pan-card/70 border border-pan-border">
+              <p class="font-bold text-white">1. Archivio TSF (.tgz)</p>
+              <p class="text-slate-400 mt-1">Estrae automaticamente <code class="text-pan-cyan">opt/pancfg/mgmt/saved-configs/running-config.xml</code> e <code class="text-pan-cyan">show system info</code>.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-pan-card/70 border border-pan-border">
+              <p class="font-bold text-white">2. Configurazione XML</p>
+              <p class="text-slate-400 mt-1">Supporta <code class="text-pan-cyan">running-config.xml</code> esportato da Device &gt; Setup &gt; Operations.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-pan-card/70 border border-pan-border">
+              <p class="font-bold text-white">3. JSON Posture API</p>
+              <p class="text-slate-400 mt-1">Importa l'output <code class="text-pan-cyan">bpa-result.json</code> restituito da Strata Cloud Manager.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ispettore Contenuto Estratto dal TSF -->
+        <div class="lg:col-span-5 rounded-2xl bg-pan-surface border border-pan-border p-6 shadow-xl flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Riepilogo Archivio &amp; Metadati Estratti
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Questi metadati alimentano sia il motore BPA locale che la chiamata <code class="text-pan-cyan">config-file-upload</code> delle Posture API.
+            </p>
+
+            <dl class="mt-4 space-y-2.5 text-xs">
+              <div class="flex justify-between py-2 border-b border-pan-border/70">
+                <dt class="text-slate-400">Percorso XML individuato:</dt>
+                <dd id="inspect-xml-path" class="font-mono text-pan-cyan text-right break-all max-w-[240px]">opt/pancfg/mgmt/saved-configs/running-config.xml</dd>
+              </div>
+              <div class="flex justify-between py-2 border-b border-pan-border/70">
+                <dt class="text-slate-400">Dimensione XML estratto:</dt>
+                <dd id="inspect-xml-size" class="font-mono text-slate-200">—</dd>
+              </div>
+              <div class="flex justify-between py-2 border-b border-pan-border/70">
+                <dt class="text-slate-400">File totali ispezionati nel TAR:</dt>
+                <dd id="inspect-tar-count" class="font-mono text-slate-200">64 voci</dd>
+              </div>
+              <div class="flex justify-between py-2 border-b border-pan-border/70">
+                <dt class="text-slate-400">Modello / Famiglia / Seriale:</dt>
+                <dd id="inspect-hw-summary" class="font-mono text-slate-200">PA-450 / 400 / 021201089451</dd>
+              </div>
+            </dl>
+
+            <div class="mt-4">
+              <p class="text-xs font-semibold text-slate-300 mb-1.5">Anteprima <code class="text-pan-cyan">running-config.xml</code>:</p>
+              <pre id="inspect-xml-preview" class="p-3 rounded-xl bg-pan-bg border border-pan-border font-mono text-[11px] text-slate-300 overflow-x-auto max-h-44"></pre>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-pan-border flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">100% Client-Side • Zero Upload Esterno Automatico</span>
+            <button id="btn-goto-api" type="button" class="text-xs font-semibold text-pan-orange hover:underline cursor-pointer">
+              Invia a Strata Posture API &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================================== -->
+    <!-- TAB 3: STRATA CLOUD MANAGER POSTURE API & SCRIPT GENERATOR (1261455) -->
+    <!-- ==================================================================== -->
+    <div id="tab-api" class="tab-panel hidden space-y-6 no-print">
+
+      <!-- Spiegazione Architetturale Step 1-8 LIVEcommunity 1261455 -->
+      <div class="rounded-2xl bg-gradient-to-r from-pan-card to-pan-surface border border-pan-border p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-pan-cyan">Workflow Ufficiale LIVEcommunity 1261455</span>
+            <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">
+              Integrazione Strata Cloud Manager Posture API (<code class="text-pan-orange text-sm">/posture/checks/v1/reports</code>)
+            </h3>
+            <p class="text-xs text-slate-300 mt-1 max-w-3xl">
+              Usa il client REST live qui sotto (con proxy CORS opzionale per GitHub Pages) oppure copia gli script <strong>PowerShell / Python / cURL</strong> già precompilati con i metadati <code class="text-pan-cyan">family</code>, <code class="text-pan-cyan">model</code>, <code class="text-pan-cyan">serial</code> e <code class="text-pan-cyan">version</code> estratti dal tuo TSF, quindi trascina il file <code class="text-pan-orange">bpa-result.json</code> nella pagina.
+            </p>
+          </div>
+          <!-- Stepper Visuale 4 Fasi -->
+          <div class="grid grid-cols-4 gap-2 shrink-0 text-center text-[11px]">
+            <div id="step-pill-1" class="px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400">
+              <div class="font-bold text-white">1. OAuth2</div>
+              <div>Access Token</div>
+            </div>
+            <div id="step-pill-2" class="px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400">
+              <div class="font-bold text-white">2. Job Init</div>
+              <div>Upload URL</div>
+            </div>
+            <div id="step-pill-3" class="px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400">
+              <div class="font-bold text-white">3. GZIP PUT</div>
+              <div>XML Stream</div>
+            </div>
+            <div id="step-pill-4" class="px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400">
+              <div class="font-bold text-white">4. Polling</div>
+              <div>BPA Result</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Form Credenziali Service Account & Metadati TSF -->
+        <div class="lg:col-span-5 rounded-2xl bg-pan-surface border border-pan-border p-5 space-y-4 shadow-xl">
+          <h4 class="text-sm font-bold text-white border-b border-pan-border pb-2.5">
+            Parametri Service Account &amp; Device Metadata
+          </h4>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1" for="scm-client-id">Service Account Client ID</label>
+              <input id="scm-client-id" type="text" placeholder="bpa-sa@1234567890.iam.panserviceaccount.com"
+                class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white font-mono text-xs focus:outline-none focus:border-pan-cyan" />
+              <p class="text-[11px] text-slate-500 mt-1">Il TSG ID viene estratto automaticamente dall'indirizzo del Service Account.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1" for="scm-client-secret">Client Secret</label>
+                <input id="scm-client-secret" type="password" placeholder="••••••••••••••••••••"
+                  class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white font-mono text-xs focus:outline-none focus:border-pan-cyan" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1" for="scm-tsg-id">TSG ID (Tenant Scope)</label>
+                <input id="scm-tsg-id" type="text" placeholder="1234567890"
+                  class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white font-mono text-xs focus:outline-none focus:border-pan-cyan" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1" for="scm-req-name">Requester Name</label>
+                <input id="scm-req-name" type="text" value="SecOps Architect"
+                  class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white text-xs focus:outline-none focus:border-pan-cyan" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-semibold mb-1" for="scm-req-email">Requester Email</label>
+                <input id="scm-req-email" type="email" value="secops@azienda.it"
+                  class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white text-xs focus:outline-none focus:border-pan-cyan" />
+              </div>
+            </div>
+
+            <!-- Metadati Device Auto-popolati dal TSF -->
+            <div class="pt-2 border-t border-pan-border/70">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-pan-cyan mb-2">Metadati NGFW (Auto-estratti dal TSF)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1" for="scm-meta-family">Family</label>
+                  <input id="scm-meta-family" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-pan-bg border border-pan-border text-white font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1" for="scm-meta-model">Model</label>
+                  <input id="scm-meta-model" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-pan-bg border border-pan-border text-white font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1" for="scm-meta-serial">Serial</label>
+                  <input id="scm-meta-serial" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-pan-bg border border-pan-border text-white font-mono text-xs" />
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1" for="scm-meta-version">Version</label>
+                  <input id="scm-meta-version" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-pan-bg border border-pan-border text-white font-mono text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1" for="scm-cors-proxy">
+                CORS Proxy URL (Opzionale per chiamate dirette da GitHub Pages)
+              </label>
+              <input id="scm-cors-proxy" type="text" placeholder="Es. https://tuo-worker.workers.dev/?url={url}"
+                class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white font-mono text-xs focus:outline-none focus:border-pan-cyan" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center gap-2">
+            <button id="btn-run-live-api" type="button"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-lg shadow-pan-orange/20 transition-all cursor-pointer">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5 3 19 12 5 21 5 3" fill="currentColor" />
+              </svg>
+              Esegui Live Posture API Assessment
+            </button>
+            <button id="btn-abort-api" type="button"
+              class="hidden px-3 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">
+              Interrompi
+            </button>
+          </div>
+
+          <!-- Console Log Esecuzione API -->
+          <div>
+            <p class="text-[11px] font-semibold text-slate-400 mb-1">Console Telemetria Posture API:</p>
+            <pre id="api-console-log" class="p-3 rounded-xl bg-pan-bg border border-pan-border font-mono text-[11px] text-slate-300 h-36 overflow-y-auto whitespace-pre-wrap">[Pronto] In attesa di avvio job o generazione script CLI...</pre>
+          </div>
+        </div>
+
+        <!-- Generatore Script Precompilati (PowerShell / Python / cURL) -->
+        <div class="lg:col-span-7 rounded-2xl bg-pan-surface border border-pan-border p-5 flex flex-col justify-between shadow-xl">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pan-border pb-3">
+              <div>
+                <h4 class="text-sm font-bold text-white">Generatore Script Pronti all'Uso (Zero CORS su GitHub Pages)</h4>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Script fedeli agli Step 1–8 dell'articolo 1261455, aggiornati in tempo reale con i dati del tuo firewall.
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-pan-bg p-1 rounded-xl border border-pan-border">
+                <button data-lang="powershell" class="script-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-orange text-white cursor-pointer">
+                  PowerShell
+                </button>
+                <button data-lang="python" class="script-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">
+                  Python 3
+                </button>
+                <button data-lang="curl" class="script-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">
+                  Bash / cURL
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-xs text-slate-400">
+                1. Clicca <strong>"Scarica running-config.xml"</strong> in alto &bull; 2. Esegui lo script &bull; 3. Trascina <code class="text-pan-cyan">bpa-result.json</code> qui!
+              </span>
+              <button id="btn-copy-script" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-pan-cyan border border-pan-border transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                </svg>
+                <span id="copy-script-label">Copia Script</span>
+              </button>
+            </div>
+
+            <pre id="generated-script-box" class="mt-3 p-4 rounded-xl bg-pan-bg border border-pan-border font-mono text-[11.5px] leading-relaxed text-sky-200 overflow-x-auto max-h-[460px]"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-pan-border/60 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500 no-print">
+    <p><strong>Strata BPA Studio</strong> — Single-File Standalone Web App pronta per GitHub Pages.</p>
+    <p class="mt-1 sm:mt-0">Elaborazione TSF/XML 100% locale in-browser &bull; Compatibile Strata Cloud Manager Posture API v1</p>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- LOGICA APPLICATIVA VANILLA ES6+ COMPLETA (ZERO DIPENDENZE ESTERNE)     -->
+  <!-- ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. CONFIGURAZIONE DEMO REALISTICA PA-450 (PAN-OS 11.2.3)
+      // ======================================================================
+      const DEMO_SYSTEM_INFO = [
+        'hostname: PA450-HQ-EDGE-01',
+        'ip-address: 10.250.1.10',
+        'model: PA-450',
+        'family: 400',
+        'serial: 021201089451',
+        'sw-version: 11.2.3'
+      ].join('\n');
+
+      const DEMO_RUNNING_CONFIG_XML = `<?xml version="1.0"?>
+<config version="11.2.0" urldb="paloaltonetworks" detail-version="11.2.3">
+  <mgt-config>
+    <password-complexity>
+      <enabled>yes</enabled>
+      <minimum-length>10</minimum-length>
+      <minimum-uppercase-letters>1</minimum-uppercase-letters>
+      <minimum-lowercase-letters>1</minimum-lowercase-letters>
+      <minimum-numeric-letters>1</minimum-numeric-letters>
+      <minimum-special-characters>0</minimum-special-characters>
+      <password-history-count>4</password-history-count>
+    </password-complexity>
+    <users>
+      <entry name="admin"><permissions><role-based><superuser>yes</superuser></role-based></permissions></entry>
+    </users>
+  </mgt-config>
+  <devices>
+    <entry name="localhost.localdomain">
+      <deviceconfig>
+        <system>
+          <hostname>PA450-HQ-EDGE-01</hostname>
+          <ip-address>10.250.1.10</ip-address>
+          <service>
+            <disable-telnet>yes</disable-telnet>
+            <disable-http>no</disable-http>
+          </service>
+          <idle-timeout>30</idle-timeout>
+          <api-key-lifetime>0</api-key-lifetime>
+          <ntp-servers>
+            <primary-ntp-server>
+              <ntp-server-address>193.204.114.232</ntp-server-address>
+            </primary-ntp-server>
+          </ntp-servers>
+          <snmp-setting>
+            <access-setting>
+              <version><v2c><snmp-community-string>public_ro</snmp-community-string></v2c></version>
+            </access-setting>
+          </snmp-setting>
+          <update-schedule>
+            <threats><recurring><daily><at>02:00</at><action>download-and-install</action></daily></recurring></threats>
+            <anti-virus><recurring><hourly><action>download-only</action></hourly></recurring></anti-virus>
+            <wildfire><recurring><real-time/></recurring></wildfire>
+          </update-schedule>
+          <device-telemetry>
+            <device-health-performance>yes</device-health-performance>
+            <product-usage>yes</product-usage>
+            <threat-prevention>no</threat-prevention>
+          </device-telemetry>
+        </system>
+        <high-availability>
+          <enabled>yes</enabled>
+          <group>
+            <group-id>10</group-id>
+            <configuration-synchronization><enabled>yes</enabled></configuration-synchronization>
+            <election-option>
+              <preemptive>yes</preemptive>
+              <passive-link-state>shutdown</passive-link-state>
+            </election-option>
+            <monitoring>
+              <link-monitoring><enabled>yes</enabled></link-monitoring>
+              <path-monitoring><enabled>no</enabled></path-monitoring>
+            </monitoring>
+          </group>
+        </high-availability>
+      </deviceconfig>
+      <network>
+        <profiles>
+          <interface-management-profile>
+            <entry name="MGMT-LAN-PROFILE">
+              <https>yes</https>
+              <ssh>yes</ssh>
+              <http>yes</http>
+              <telnet>no</telnet>
+              <ping>yes</ping>
+            </entry>
+          </interface-management-profile>
+          <zone-protection-profile>
+            <entry name="ZP-UNTRUST-EDGE">
+              <flood>
+                <tcp-syn><red><alarm-rate>10000</alarm-rate><activate-rate>10000</activate-rate><maximal-rate>40000</maximal-rate></red><enable>yes</enable></tcp-syn>
+                <udp><enable>yes</enable></udp>
+                <icmp><enable>yes</enable></icmp>
+              </flood>
+              <scan>
+                <entry name="8001"><action><block-ip><track-by>source</track-by><duration>300</duration></block-ip></action><interval>2</interval><threshold>100</threshold></entry>
+                <entry name="8002"><action><alert/></action><interval>10</interval><threshold>100</threshold></entry>
+              </scan>
+              <discard-ip-spoof>yes</discard-ip-spoof>
+              <discard-overlapping-tcp-segment-mismatch>yes</discard-overlapping-tcp-segment-mismatch>
+              <tcp-reject-non-syn>yes</tcp-reject-non-syn>
+            </entry>
+          </zone-protection-profile>
+          <ike-crypto-profiles>
+            <entry name="IKE-LEGACY-BRANCH">
+              <hash><member>sha1</member><member>sha256</member></hash>
+              <dh-group><member>group2</member><member>group14</member></dh-group>
+              <encryption><member>3des</member><member>aes-256-cbc</member></encryption>
+            </entry>
+          </ike-crypto-profiles>
+          <ipsec-crypto-profiles>
+            <entry name="IPSEC-CORP-GCM">
+              <esp>
+                <authentication><member>none</member></authentication>
+                <encryption><member>aes-256-gcm</member></encryption>
+              </esp>
+              <dh-group>group20</dh-group>
+            </entry>
+          </ipsec-crypto-profiles>
+        </profiles>
+      </network>
+      <vsys>
+        <entry name="vsys1">
+          <zone>
+            <entry name="Trust-LAN">
+              <network><layer3><member>ethernet1/2</member></layer3></network>
+              <enable-user-identification>yes</enable-user-identification>
+            </entry>
+            <entry name="Untrust-WAN">
+              <network>
+                <layer3><member>ethernet1/1</member></layer3>
+                <zone-protection-profile>ZP-UNTRUST-EDGE</zone-protection-profile>
+              </network>
+            </entry>
+            <entry name="DMZ-Prod">
+              <network><layer3><member>ethernet1/3</member></layer3></network>
+              <enable-user-identification>no</enable-user-identification>
+            </entry>
+          </zone>
+          <profile-group>
+            <entry name="SPG-CORP-STRICT">
+              <virus><member>AV-CORP</member></virus>
+              <spyware><member>AS-STRICT</member></spyware>
+              <vulnerability><member>VP-STRICT</member></vulnerability>
+              <url-filtering><member>URL-CORP</member></url-filtering>
+              <wildfire-analysis><member>WF-ALL</member></wildfire-analysis>
+            </entry>
+          </profile-group>
+          <profiles>
+            <virus>
+              <entry name="AV-CORP">
+                <decoder>
+                  <entry name="http"><action>reset-both</action><wildfire-action>reset-both</wildfire-action><mlav-action>reset-both</mlav-action></entry>
+                  <entry name="smb"><action>reset-both</action><wildfire-action>reset-both</wildfire-action></entry>
+                  <entry name="ftp"><action>reset-both</action><wildfire-action>reset-both</wildfire-action></entry>
+                  <entry name="smtp"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
+                  <entry name="imap"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
+                  <entry name="pop3"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
+                </decoder>
+              </entry>
+            </virus>
+            <spyware>
+              <entry name="AS-STRICT">
+                <botnet-domains>
+                  <sinkhole>
+                    <ipv4-address>pan-sinkhole-default-ip</ipv4-address>
+                    <ipv6-address>::1</ipv6-address>
+                  </sinkhole>
+                  <dns-security-categories>
+                    <entry name="pan-dns-sec-c2"><action>sinkhole</action></entry>
+                    <entry name="pan-dns-sec-malware"><action>sinkhole</action></entry>
+                  </dns-security-categories>
+                </botnet-domains>
+                <rules>
+                  <entry name="Block-Crit-High">
+                    <severity><member>critical</member><member>high</member></severity>
+                    <action><reset-both/></action>
+                  </entry>
+                  <entry name="Alert-Med">
+                    <severity><member>medium</member></severity>
+                    <action><alert/></action>
+                  </entry>
+                </rules>
+              </entry>
+            </spyware>
+            <vulnerability>
+              <entry name="VP-STRICT">
+                <rules>
+                  <entry name="Block-Crit-High-Med">
+                    <severity><member>critical</member><member>high</member><member>medium</member></severity>
+                    <action><reset-both/></action>
+                  </entry>
+                </rules>
+              </entry>
+            </vulnerability>
+            <url-filtering>
+              <entry name="URL-CORP">
+                <block>
+                  <member>malware</member>
+                  <member>phishing</member>
+                  <member>command-and-control</member>
+                  <member>ransomware</member>
+                </block>
+                <alert>
+                  <member>newly-registered-domain</member>
+                  <member>dynamic-dns</member>
+                </alert>
+                <credential-enforcement>
+                  <mode><disabled/></mode>
+                </credential-enforcement>
+              </entry>
+            </url-filtering>
+            <wildfire-analysis>
+              <entry name="WF-ALL">
+                <rules>
+                  <entry name="Forward-All">
+                    <application><member>any</member></application>
+                    <file-type><member>any</member></file-type>
+                    <direction>both</direction>
+                    <analysis>public-cloud</analysis>
+                  </entry>
+                </rules>
+              </entry>
+            </wildfire-analysis>
+            <log-settings>
+              <entry name="LF-STRATA-LOGGING">
+                <match-list>
+                  <entry name="Traffic-To-Strata">
+                    <log-type>traffic</log-type>
+                    <send-to-panorama>yes</send-to-panorama>
+                  </entry>
+                </match-list>
+              </entry>
+            </log-settings>
+          </profiles>
+          <rulebase>
+            <security>
+              <rules>
+                <entry name="Allow-HQ-Web-SaaS">
+                  <from><member>Trust-LAN</member></from>
+                  <to><member>Untrust-WAN</member></to>
+                  <source><member>10.10.0.0/16</member></source>
+                  <destination><member>any</member></destination>
+                  <source-user><member>known-user</member></source-user>
+                  <application><member>ssl</member><member>web-browsing</member><member>ms-office365-base</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                  <profile-setting><group><member>SPG-CORP-STRICT</member></group></profile-setting>
+                  <log-start>no</log-start>
+                  <log-end>yes</log-end>
+                  <log-setting>LF-STRATA-LOGGING</log-setting>
+                  <description>Navigazione HTTPS e SaaS utenti autenticati</description>
+                  <tag><member>Outbound-Web</member></tag>
+                </entry>
+                <entry name="Allow-Vendor-Jumpbox-Temp">
+                  <from><member>Trust-LAN</member></from>
+                  <to><member>DMZ-Prod</member></to>
+                  <source><member>10.10.99.0/24</member></source>
+                  <destination><member>172.16.20.0/24</member></destination>
+                  <source-user><member>any</member></source-user>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>allow</action>
+                  <log-start>yes</log-start>
+                  <log-end>yes</log-end>
+                </entry>
+                <entry name="Allow-DMZ-Linux-Patching">
+                  <from><member>DMZ-Prod</member></from>
+                  <to><member>Untrust-WAN</member></to>
+                  <source><member>172.16.20.0/24</member></source>
+                  <destination><member>any</member></destination>
+                  <application><member>apt-get</member><member>dns</member><member>ntp</member></application>
+                  <service><member>application-default</member></service>
+                  <action>allow</action>
+                  <profile-setting><group><member>SPG-CORP-STRICT</member></group></profile-setting>
+                  <log-start>no</log-start>
+                  <log-end>no</log-end>
+                  <description>Aggiornamento repository Linux DMZ</description>
+                </entry>
+                <entry name="Explicit-CleanUp-Deny">
+                  <from><member>any</member></from>
+                  <to><member>any</member></to>
+                  <source><member>any</member></source>
+                  <destination><member>any</member></destination>
+                  <application><member>any</member></application>
+                  <service><member>any</member></service>
+                  <action>deny</action>
+                  <log-end>yes</log-end>
+                  <log-setting>LF-STRATA-LOGGING</log-setting>
+                  <description>Blocco esplicito finale con telemetria</description>
+                  <tag><member>CleanUp</member></tag>
+                </entry>
+              </rules>
+            </security>
+            <default-security-rules>
+              <rules>
+                <entry name="intrazone-default"><action>allow</action><log-end>no</log-end></entry>
+                <entry name="interzone-default"><action>deny</action><log-end>yes</log-end><log-setting>LF-STRATA-LOGGING</log-setting></entry>
+              </rules>
+            </default-security-rules>
+            <decryption>
+              <rules>
+                <entry name="Bypass-Healthcare-Finance">
+                  <from><member>Trust-LAN</member></from>
+                  <to><member>Untrust-WAN</member></to>
+                  <category><member>financial-services</member><member>health-and-medicine</member></category>
+                  <action>no-decrypt</action>
+                </entry>
+              </rules>
+            </decryption>
+          </rulebase>
+        </entry>
+      </vsys>
+    </entry>
+  </devices>
+</config>`;
+
+      // ======================================================================
+      // 2. STATO CENTRALE DELL'APPLICAZIONE
+      // ======================================================================
+      const state = {
+        activeTab: 'dashboard',
+        scriptLang: 'powershell',
+        xmlContent: DEMO_RUNNING_CONFIG_XML,
+        xmlSourcePath: 'opt/pancfg/mgmt/saved-configs/running-config.xml',
+        tarEntriesCount: 64,
+        fileName: 'tsf_PA450-HQ-EDGE-01_11.2.3.tgz (Demo)',
+        originLabel: 'Motore BPA Locale (Demo PA-450)',
+        deviceMeta: {
+          hostname: 'PA450-HQ-EDGE-01',
+          family: '400',
+          model: 'PA-450',
+          serial: '021201089451',
+          version: '11.2.3'
+        },
+        checks: [],
+        expandedIds: new Set(['BPA-POL-001', 'BPA-DEV-001']),
+        filters: {
+          search: '',
+          category: 'ALL',
+          verdict: 'ALL',
+          severity: 'ALL'
+        },
+        apiAbortController: null
+      };
+
+      // ======================================================================
+      // 3. UTILITÀ GZIP STREAM & PARSER TAR USTAR/POSIX/LONGLINK IN-BROWSER
+      // ======================================================================
+      function formatBytes(bytes) {
+        if (!bytes) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB'];
+        const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+        return (bytes / Math.pow(1024, i)).toFixed(2) + ' ' + units[i];
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      async function gunzipUint8(uint8Array) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw new Error('Il browser non supporta DecompressionStream("gzip"). Usa Chrome, Edge, Firefox o Safari aggiornati.');
+        }
+        const ds = new DecompressionStream('gzip');
+        const decompressedStream = new Blob([uint8Array]).stream().pipeThrough(ds);
+        const buf = await new Response(decompressedStream).arrayBuffer();
+        return new Uint8Array(buf);
+      }
+
+      async function gzipStringToUint8(text) {
+        if (typeof CompressionStream === 'undefined') {
+          throw new Error('Il browser non supporta CompressionStream("gzip").');
+        }
+        const raw = new TextEncoder().encode(text);
+        const cs = new CompressionStream('gzip');
+        const compressedStream = new Blob([raw]).stream().pipeThrough(cs);
+        const buf = await new Response(compressedStream).arrayBuffer();
+        return new Uint8Array(buf);
+      }
+
+      function readTarString(bytes, offset, length) {
+        let end = offset;
+        const limit = Math.min(bytes.length, offset + length);
+        while (end < limit && bytes[end] !== 0) end++;
+        return new TextDecoder('utf-8', { fatal: false }).decode(bytes.subarray(offset, end)).trim();
+      }
+
+      function parseTarOctal(bytes, offset, length) {
+        if ((bytes[offset] & 0x80) !== 0) {
+          let val = 0;
+          for (let i = 1; i < length; i++) val = val * 256 + bytes[offset + i];
+          return val;
+        }
+        const clean = readTarString(bytes, offset, length).replace(/[^0-7]/g, '');
+        return clean ? parseInt(clean, 8) : 0;
+      }
+
+      /**
+       * Esplora i blocchi da 512 byte di un archivio TAR Palo Alto TSF
+       * supportando USTAR prefix, GNU LongLink ('L') e POSIX PAX ('x')
+       */
+      function extractPanTsfFromTar(tarBytes) {
+        let offset = 0;
+        let gnuLongName = null;
+        let paxPath = null;
+        let totalFiles = 0;
+        let primaryXml = null;
+        let primaryXmlPath = '';
+        let fallbackXml = null;
+        let fallbackXmlPath = '';
+        let systemInfoText = '';
+        const decoder = new TextDecoder('utf-8', { fatal: false });
+
+        while (offset + 512 <= tarBytes.length) {
+          let allZero = true;
+          for (let i = 0; i < 512; i++) {
+            if (tarBytes[offset + i] !== 0) {
+              allZero = false;
+              break;
+            }
+          }
+          if (allZero) {
+            offset += 512;
+            continue;
+          }
+
+          const name = readTarString(tarBytes, offset, 100);
+          const size = parseTarOctal(tarBytes, offset + 124, 12);
+          const typeFlag = tarBytes[offset + 156] ? String.fromCharCode(tarBytes[offset + 156]) : '0';
+          const magic = readTarString(tarBytes, offset + 257, 6);
+          const prefix = magic.startsWith('ustar') ? readTarString(tarBytes, offset + 345, 155) : '';
+
+          const fullPath = paxPath || gnuLongName || (prefix ? prefix + '/' + name : name);
+          gnuLongName = null;
+          paxPath = null;
+
+          const dataStart = offset + 512;
+          const dataEnd = Math.min(tarBytes.length, dataStart + size);
+
+          if (typeFlag === 'L') {
+            gnuLongName = readTarString(tarBytes, dataStart, size);
+          } else if (typeFlag === 'x' || typeFlag === 'g') {
+            const paxRaw = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
+            const m = paxRaw.match(/\d+\spath=([^\n]+)\n/);
+            if (m && m[1]) paxPath = m[1].trim();
+          } else if (typeFlag === '0' || typeFlag === '\0' || typeFlag === '') {
+            totalFiles++;
+            const lower = fullPath.toLowerCase();
+
+            if (lower.endsWith('running-config.xml') && size > 50) {
+              primaryXml = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
+              primaryXmlPath = fullPath;
+            } else if (
+              !primaryXml &&
+              !fallbackXml &&
+              (lower.includes('saved-configs/') || lower.endsWith('.merged-running-config.xml')) &&
+              lower.endsWith('.xml') &&
+              size > 80
+            ) {
+              fallbackXml = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
+              fallbackXmlPath = fullPath;
+            }
+
+            if (
+              (lower.includes('techsupport') && (lower.endsWith('.txt') || lower.includes('cli'))) ||
+              lower.endsWith('sdb.txt') ||
+              lower.endsWith('system-info.txt')
+            ) {
+              const sliceEnd = Math.min(dataEnd, dataStart + 180000);
+              const textChunk = decoder.decode(tarBytes.subarray(dataStart, sliceEnd));
+              if (
+                textChunk.includes('model:') ||
+                textChunk.includes('serial:') ||
+                textChunk.includes('sw-version:') ||
+                textChunk.includes('cfg.platform')
+              ) {
+                systemInfoText += '\n' + textChunk;
+              }
+            }
+          }
+
+          offset = dataStart + Math.ceil(size / 512) * 512;
+        }
+
+        return {
+          xmlContent: primaryXml || fallbackXml,
+          xmlPath: primaryXml ? primaryXmlPath : fallbackXmlPath,
+          systemInfoText,
+          totalFiles
+        };
+      }
+
+      function parseDeviceMetadata(xmlString, sysInfoText) {
+        const meta = {
+          hostname: 'NGFW-PANOS',
+          family: '400',
+          model: 'PA-450',
+          serial: '000000000000',
+          version: '11.1.0'
+        };
+
+        if (xmlString) {
+          try {
+            const doc = new DOMParser().parseFromString(xmlString, 'text/xml');
+            const cfg = doc.querySelector('config');
+            if (cfg) {
+              meta.version = cfg.getAttribute('detail-version') || cfg.getAttribute('version') || meta.version;
+            }
+            const hostNode = doc.querySelector('devices > entry > deviceconfig > system > hostname');
+            if (hostNode && hostNode.textContent.trim()) {
+              meta.hostname = hostNode.textContent.trim();
+            }
+          } catch (_) {}
+        }
+
+        if (sysInfoText) {
+          const matchField = (re) => {
+            const m = sysInfoText.match(re);
+            return m && m[1] ? m[1].trim() : null;
+          };
+          const h = matchField(/^\s*hostname:\s*([^\r\n]+)/im);
+          const mod = matchField(/^\s*model:\s*([^\r\n]+)/im) || matchField(/cfg\.platform\.model:\s*([^\r\n]+)/im);
+          const fam = matchField(/^\s*family:\s*([^\r\n]+)/im) || matchField(/cfg\.platform\.family:\s*([^\r\n]+)/im);
+          const ser = matchField(/^\s*serial:\s*([A-Za-z0-9]+)/im) || matchField(/cfg\.platform\.serial:\s*([A-Za-z0-9]+)/im);
+          const ver = matchField(/^\s*sw-version:\s*([^\r\n]+)/im);
+
+          if (h) meta.hostname = h;
+          if (mod) meta.model = mod;
+          if (ser && ser.toLowerCase() !== 'unknown') meta.serial = ser;
+          if (ver) meta.version = ver;
+          if (fam) {
+            meta.family = fam;
+          } else if (mod) {
+            if (mod.toUpperCase().includes('VM')) meta.family = 'vm';
+            else {
+              const digits = mod.match(/PA-(\d+)/i);
+              if (digits && digits[1]) {
+                meta.family = digits[1].length >= 3 ? digits[1].slice(0, -2) + '00' : digits[1];
+              }
+            }
+          }
+        }
+
+        return meta;
+      }
+
+      // ======================================================================
+      // 4. MOTORE DI VALUTAZIONE BPA LOCALE COMPLETO (45 CONTROLLI PAN-OS)
+      // ======================================================================
+      function textOf(el, selector, fallback = '') {
+        if (!el) return fallback;
+        const target = selector ? el.querySelector(selector) : el;
+        return target && target.textContent ? target.textContent.trim() : fallback;
+      }
+
+      function membersOf(el, selector) {
+        if (!el) return [];
+        const container = selector ? el.querySelector(selector) : el;
+        if (!container) return [];
+        const members = Array.from(container.querySelectorAll(':scope > member'));
+        if (members.length > 0) return members.map((m) => m.textContent.trim());
+        return container.textContent.trim() ? [container.textContent.trim()] : [];
+      }
+
+      function evaluatePanOs45Checks(xmlString) {
+        const doc = new DOMParser().parseFromString(xmlString, 'text/xml');
+        if (doc.querySelector('parsererror')) {
+          throw new Error('Il documento XML fornito presenta errori di sintassi o non è una configurazione PAN-OS valida.');
+        }
+
+        const results = [];
+        const push = (item) => results.push(item);
+
+        // Nodi principali PAN-OS (supporta sia NGFW locale vsys sia shared/pre-rulebase Panorama)
+        const secRulesAll = Array.from(
+          doc.querySelectorAll(
+            'vsys > entry > rulebase > security > rules > entry, shared > pre-rulebase > security > rules > entry, shared > post-rulebase > security > rules > entry'
+          )
+        );
+        const activeRules = secRulesAll.filter((r) => textOf(r, ':scope > disabled', 'no') !== 'yes');
+        const allowRules = activeRules.filter((r) => textOf(r, ':scope > action', 'allow') === 'allow');
+        const defaultRules = Array.from(doc.querySelectorAll('vsys > entry > rulebase > default-security-rules > rules > entry'));
+        const decryptRules = Array.from(
+          doc.querySelectorAll('vsys > entry > rulebase > decryption > rules > entry, shared > pre-rulebase > decryption > rules > entry')
+        );
+
+        const zones = Array.from(doc.querySelectorAll('vsys > entry > zone > entry'));
+        const zpProfiles = Array.from(doc.querySelectorAll('network > profiles > zone-protection-profile > entry'));
+        const mgmtProfiles = Array.from(doc.querySelectorAll('network > profiles > interface-management-profile > entry'));
+        const ikeProfiles = Array.from(doc.querySelectorAll('network > profiles > ike-crypto-profiles > entry'));
+        const ipsecProfiles = Array.from(doc.querySelectorAll('network > profiles > ipsec-crypto-profiles > entry'));
+
+        const spGroups = Array.from(doc.querySelectorAll('profile-group > entry'));
+        const spgMap = {};
+        spGroups.forEach((g) => {
+          spgMap[g.getAttribute('name')] = g;
+        });
+
+        const avProfiles = Array.from(doc.querySelectorAll('profiles > virus > entry'));
+        const asProfiles = Array.from(doc.querySelectorAll('profiles > spyware > entry'));
+        const vpProfiles = Array.from(doc.querySelectorAll('profiles > vulnerability > entry'));
+        const urlProfiles = Array.from(doc.querySelectorAll('profiles > url-filtering > entry'));
+        const wfProfiles = Array.from(doc.querySelectorAll('profiles > wildfire-analysis > entry'));
+        const logProfiles = Array.from(doc.querySelectorAll('profiles > log-settings > entry'));
+
+        const sysEl = doc.querySelector('devices > entry > deviceconfig > system');
+        const haEl = doc.querySelector('devices > entry > deviceconfig > high-availability');
+        const pwdEl = doc.querySelector('mgt-config > password-complexity');
+
+        // Helper verifica presenza specifico profilo su regola Allow (diretto o tramite Profile Group)
+        const ruleHasProfileType = (ruleEl, profTag) => {
+          if (ruleEl.querySelector(`profile-setting > profiles > ${profTag} > member`)) return true;
+          const grpNames = membersOf(ruleEl, 'profile-setting > group');
+          return grpNames.some((gn) => spgMap[gn] && spgMap[gn].querySelector(`${profTag} > member`));
+        };
+
+        // ====================================================================
+        // DOMINIO 1: POLICIES (12 CHECK: BPA-POL-001 .. BPA-POL-012)
+        // ====================================================================
+
+        // 1. Application = any
+        const appAny = allowRules.filter((r) => membersOf(r, ':scope > application').includes('any')).map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-001',
+          section: 'Policies',
+          configType: 'Security Rules (App-ID)',
+          name: 'Divieto di Application = "any" nelle regole Security di tipo Allow',
+          verdict: allowRules.length > 0 && appAny.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Critical',
+          evidence: appAny.length === 0
+            ? `Tutte le ${allowRules.length} regole Allow attive impongono App-ID specifici.`
+            : `${appAny.length} regole Allow permettono application="any": ${appAny.join(', ')}`,
+          impact: 'Consentire qualsiasi applicazione disattiva il controllo Layer 7 App-ID, permettendo tunnel evasivi e C2 su porte aperte.',
+          guiPath: 'Policies > Security > [Regola] > Application',
+          remediation: 'Usare Policy Optimizer per identificare il traffico effettivo e sostituire "any" con App-ID espliciti.',
+          reference: 'CIS PAN-OS 6.1 / Zero Trust App-ID'
+        });
+
+        // 2. Service = any invece di application-default
+        const svcAny = allowRules.filter((r) => membersOf(r, ':scope > service').includes('any')).map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-002',
+          section: 'Policies',
+          configType: 'Security Rules (Service)',
+          name: 'Utilizzo di "application-default" al posto di Service = "any"',
+          verdict: allowRules.length > 0 && svcAny.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: svcAny.length === 0
+            ? `Tutte le ${allowRules.length} regole Allow limitano le porte a application-default o servizi dedicati.`
+            : `${svcAny.length} regole Allow usano service="any": ${svcAny.join(', ')}`,
+          impact: 'Service "any" consente l\'esecuzione di applicazioni su porte non standard, facilitando port-hopping ed esfiltrazione.',
+          guiPath: 'Policies > Security > [Regola] > Service/URL Category',
+          remediation: 'Impostare il campo Service su "application-default" su tutte le regole standard.',
+          reference: 'CIS PAN-OS 6.2 / Least Privilege'
+        });
+
+        // 3. Regole Allow prive di qualsiasi Security Profile o Group
+        const noProfRules = allowRules
+          .filter((r) => membersOf(r, 'profile-setting > group').length === 0 && !r.querySelector('profile-setting > profiles'))
+          .map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-003',
+          section: 'Policies',
+          configType: 'Security Rules (Profile Attachment)',
+          name: 'Associazione di Security Profile o Security Profile Group a ogni regola Allow',
+          verdict: allowRules.length > 0 && noProfRules.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Critical',
+          evidence: noProfRules.length === 0
+            ? `Tutte le ${allowRules.length} regole Allow hanno profili di ispezione associati.`
+            : `${noProfRules.length} regole Allow totalmente prive di Security Profile: ${noProfRules.join(', ')}`,
+          impact: 'Il traffico consentito transita senza alcuna scansione contro malware, exploit CVE, phishing o callback C2.',
+          guiPath: 'Policies > Security > [Regola] > Actions > Profile Setting',
+          remediation: 'Associare un Security Profile Group completo a tutte le regole con azione Allow.',
+          reference: 'Strata Threat Prevention BPA'
+        });
+
+        // 4. Copertura completa dei 5 motori L7 (AV, AS, VP, URL, WF) su tutte le regole Allow
+        const incompleteL7Rules = allowRules
+          .filter(
+            (r) =>
+              !(
+                ruleHasProfileType(r, 'virus') &&
+                ruleHasProfileType(r, 'spyware') &&
+                ruleHasProfileType(r, 'vulnerability') &&
+                ruleHasProfileType(r, 'url-filtering') &&
+                ruleHasProfileType(r, 'wildfire-analysis')
+              )
+          )
+          .map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-004',
+          section: 'Policies',
+          configType: 'Security Rules (Full L7 Stack)',
+          name: 'Copertura integrale Antivirus, Anti-Spyware, Vulnerability, URL Filtering e WildFire sulle regole Allow',
+          verdict: allowRules.length > 0 && incompleteL7Rules.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: incompleteL7Rules.length === 0
+            ? 'Tutti i 5 profili Threat Prevention sono attivi su ogni regola Allow.'
+            : `Copertura L7 incompleta sulle regole: ${incompleteL7Rules.join(', ')}`,
+          impact: 'La mancanza anche di un solo profilo (es. WildFire o Anti-Spyware) lascia vettori zero-day o DNS C2 non presidiati.',
+          guiPath: 'Objects > Security Profile Groups / Policies > Security',
+          remediation: 'Standardizzare un Security Profile Group che includa AV, AS, VP, URL Filtering e WildFire.',
+          reference: 'CIS PAN-OS Section 5 & 6'
+        });
+
+        // 5. Log Forwarding (log-setting) su tutte le regole attive
+        const noLogSetting = activeRules.filter((r) => !textOf(r, ':scope > log-setting')).map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-005',
+          section: 'Policies',
+          configType: 'Security Rules (Log Forwarding)',
+          name: 'Presenza di Log Forwarding Profile (log-setting) su tutte le regole Security',
+          verdict: activeRules.length > 0 && noLogSetting.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: noLogSetting.length === 0
+            ? `Tutte le ${activeRules.length} regole attive inoltrano i log tramite Log Forwarding Profile.`
+            : `${noLogSetting.length} regole prive di log-setting: ${noLogSetting.join(', ')}`,
+          impact: 'Gli eventi di traffico e minaccia non vengono inviati a Strata Logging Service, Panorama o SIEM.',
+          guiPath: 'Policies > Security > [Regola] > Actions > Log Forwarding',
+          remediation: 'Assegnare un Log Forwarding Profile a tutte le regole Allow e Deny.',
+          reference: 'CIS PAN-OS 6.4 / NIS2 Logging'
+        });
+
+        // 6. Log at Session End abilitato
+        const noLogEnd = activeRules.filter((r) => textOf(r, ':scope > log-end', 'yes') === 'no').map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-006',
+          section: 'Policies',
+          configType: 'Security Rules (Session End Log)',
+          name: 'Abilitazione obbligatoria di "Log at Session End" su tutte le regole',
+          verdict: activeRules.length > 0 && noLogEnd.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: noLogEnd.length === 0
+            ? 'Log at Session End attivo sul 100% delle regole di sicurezza.'
+            : `${noLogEnd.length} regole hanno log-end="no": ${noLogEnd.join(', ')}`,
+          impact: 'Cecità forense: i log di fine sessione registrano App-ID finale, byte scambiati e causa di terminazione.',
+          guiPath: 'Policies > Security > [Regola] > Actions > Log at Session End',
+          remediation: 'Abilitare "Log at Session End" su ogni regola della Security Rulebase.',
+          reference: 'CIS PAN-OS 6.3'
+        });
+
+        // 7. Log at Session Start disabilitato
+        const hasLogStart = activeRules.filter((r) => textOf(r, ':scope > log-start', 'no') === 'yes').map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-007',
+          section: 'Policies',
+          configType: 'Security Rules (Session Start Log)',
+          name: 'Disabilitazione di "Log at Session Start" salvo esigenze diagnostiche temporanee',
+          verdict: hasLogStart.length === 0 ? 'PASS' : 'WARNING',
+          severity: 'Low',
+          evidence: hasLogStart.length === 0
+            ? 'Nessuna regola genera log ridondanti a inizio sessione.'
+            : `${hasLogStart.length} regole hanno log-start="yes": ${hasLogStart.join(', ')}`,
+          impact: 'Raddoppia il consumo di banda/storage di logging prima dell\'identificazione definitiva dell\'App-ID.',
+          guiPath: 'Policies > Security > [Regola] > Actions > Log at Session Start',
+          remediation: 'Disattivare "Log at Session Start" durante l\'esercizio ordinario.',
+          reference: 'PAN-OS Operational BPA'
+        });
+
+        // 8. Regole prive di Description
+        const noDesc = activeRules.filter((r) => !textOf(r, ':scope > description')).map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-008',
+          section: 'Policies',
+          configType: 'Security Rules (Governance)',
+          name: 'Compilazione del campo Description su tutte le regole di sicurezza',
+          verdict: activeRules.length > 0 && noDesc.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Low',
+          evidence: noDesc.length === 0
+            ? 'Tutte le regole attive includono una descrizione documentata.'
+            : `${noDesc.length} regole prive di descrizione: ${noDesc.join(', ')}`,
+          impact: 'Rende complessi gli audit periodici, la recertification delle policy e l\'individuazione di regole obsolete.',
+          guiPath: 'Policies > Security > [Regola] > General > Description',
+          remediation: 'Documentare scopo di business, owner e riferimento ticket in ogni regola.',
+          reference: 'PCI-DSS Req 1.2 / ISO 27001'
+        });
+
+        // 9. Regole prive di Tag
+        const noTag = activeRules.filter((r) => membersOf(r, ':scope > tag').length === 0).map((r) => r.getAttribute('name'));
+        push({
+          id: 'BPA-POL-009',
+          section: 'Policies',
+          configType: 'Security Rules (Tagging)',
+          name: 'Classificazione tramite Tag amministrativi su tutte le regole Security',
+          verdict: activeRules.length > 0 && noTag.length === 0 ? 'PASS' : 'WARNING',
+          severity: 'Low',
+          evidence: noTag.length === 0
+            ? 'Tutte le regole utilizzano Tag di classificazione.'
+            : `${noTag.length} regole prive di Tag: ${noTag.join(', ')}`,
+          impact: 'Riduce la rapidità di filtro e raggruppamento visuale in Rulebase estese su Strata Cloud Manager.',
+          guiPath: 'Policies > Security > [Regola] > General > Tags',
+          remediation: 'Applicare Tag semantici (es. Outbound, DMZ, ZeroTrust, PCI) a tutte le policy.',
+          reference: 'Strata Policy Governance BPA'
+        });
+
+        // 10. Default Security Rules (intrazone-default & interzone-default) con logging override
+        const interDef = defaultRules.find((r) => r.getAttribute('name') === 'interzone-default');
+        const intraDef = defaultRules.find((r) => r.getAttribute('name') === 'intrazone-default');
+        const defLogged =
+          interDef &&
+          textOf(interDef, 'log-end') === 'yes' &&
+          Boolean(textOf(interDef, 'log-setting')) &&
+          intraDef &&
+          textOf(intraDef, 'log-end') === 'yes';
+        push({
+          id: 'BPA-POL-010',
+          section: 'Policies',
+          configType: 'Default Security Rules',
+          name: 'Override con Logging attivo su "interzone-default" e "intrazone-default"',
+          verdict: defLogged ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: `interzone-default log-end=${textOf(interDef, 'log-end', 'no')}, intrazone-default log-end=${textOf(intraDef, 'log-end', 'no')}.`,
+          impact: 'Senza override dei default, i tentativi di movimento laterale bloccati tra zone non generano alcun log.',
+          guiPath: 'Policies > Security > interzone-default / intrazone-default (Override)',
+          remediation: 'Eseguire Override abilitando "Log at Session End" e associando il Log Forwarding Profile.',
+          reference: 'CIS PAN-OS 6.5 & 6.6'
+        });
+
+        // 11. Decryption Policy SSL Forward Proxy attiva
+        const decryptActive = decryptRules.filter(
+          (r) => textOf(r, ':scope > disabled', 'no') !== 'yes' && textOf(r, ':scope > action') === 'decrypt'
+        );
+        push({
+          id: 'BPA-POL-011',
+          section: 'Policies',
+          configType: 'Decryption Rulebase',
+          name: 'Presenza di regole SSL/TLS Decryption attive (SSL Forward Proxy / Inbound)',
+          verdict: decryptActive.length > 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: decryptActive.length > 0
+            ? `${decryptActive.length} regole con action="decrypt" attive.`
+            : `Trovate ${decryptRules.length} regole in Decryption, ma 0 con azione "decrypt" (solo no-decrypt o assenti).`,
+          impact: 'Oltre l\'85% delle minacce transita su TLS cifrato; senza decifratura i motori AV, IPS e WildFire non vedono i payload.',
+          guiPath: 'Policies > Decryption',
+          remediation: 'Implementare SSL Forward Proxy per il traffico utente mantenendo le opportune esclusioni privacy/finanziarie.',
+          reference: 'Strata TLS Decryption BPA'
+        });
+
+        // 12. User-ID abilitato sulle zone interne
+        const internalNoUid = zones
+          .filter((z) => {
+            const n = z.getAttribute('name').toLowerCase();
+            const ext = n.includes('untrust') || n.includes('wan') || n.includes('outside') || n.includes('internet');
+            return !ext && textOf(z, 'enable-user-identification', 'no') !== 'yes';
+          })
+          .map((z) => z.getAttribute('name'));
+        push({
+          id: 'BPA-POL-012',
+          section: 'Policies',
+          configType: 'Zone & Policy User-ID',
+          name: 'Abilitazione User Identification su tutte le zone interne per policy Identity-Aware',
+          verdict: zones.length > 0 && internalNoUid.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: internalNoUid.length === 0
+            ? 'User-ID abilitato su tutte le zone interne rilevate.'
+            : `Zone interne con User-ID disabilitato: ${internalNoUid.join(', ')}`,
+          impact: 'Impedisce l\'applicazione di regole Zero Trust basate su identità utente/gruppo AD o Cloud Identity Engine.',
+          guiPath: 'Network > Zones > [Zona Interna] > Enable User Identification',
+          remediation: 'Attivare User Identification sulle zone LAN/DMZ/VPN interne (mai su Untrust).',
+          reference: 'Zero Trust User-ID Pillar'
+        });
+
+        // ====================================================================
+        // DOMINIO 2: OBJECTS (10 CHECK: BPA-OBJ-001 .. BPA-OBJ-010)
+        // ====================================================================
+
+        // 13. Anti-Spyware DNS Sinkhole attivo
+        const noSinkhole = asProfiles
+          .filter((as) => {
+            const ip4 = textOf(as, 'botnet-domains > sinkhole > ipv4-address');
+            const cats = Array.from(as.querySelectorAll('botnet-domains > dns-security-categories > entry'));
+            return !ip4 || !cats.some((c) => textOf(c, 'action') === 'sinkhole');
+          })
+          .map((as) => as.getAttribute('name'));
+        push({
+          id: 'BPA-OBJ-001',
+          section: 'Objects',
+          configType: 'Anti-Spyware (DNS Sinkhole)',
+          name: 'Configurazione DNS Sinkhole e Cloud DNS Security nei profili Anti-Spyware',
+          verdict: asProfiles.length > 0 && noSinkhole.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: asProfiles.length === 0
+            ? 'Nessun profilo Anti-Spyware personalizzato configurato.'
+            : noSinkhole.length === 0
+            ? `DNS Sinkhole attivo su tutti i ${asProfiles.length} profili Anti-Spyware.`
+            : `DNS Sinkhole mancante o incompleto in: ${noSinkhole.join(', ')}`,
+          impact: 'Impedisce l\'identificazione immediata degli host interni infetti che interrogano domini C2 tramite server DNS interni.',
+          guiPath: 'Objects > Security Profiles > Anti-Spyware > DNS Policies',
+          remediation: 'Impostare azione "sinkhole" verso pan-sinkhole-default-ip (72.5.65.111) e ::1 sulle categorie DNS malevole.',
+          reference: 'CIS PAN-OS 5.2'
+        });
+
+        // 14. Anti-Spyware severità critical/high/medium su reset/drop
+        const weakAsSev = [];
+        asProfiles.forEach((as) => {
+          const blocked = new Set();
+          as.querySelectorAll('rules > entry').forEach((r) => {
+            if (r.querySelector('action > reset-both, action > drop, action > reset-client, action > reset-server, action > block-ip')) {
+              membersOf(r, 'severity').forEach((s) => blocked.add(s));
+            }
+          });
+          const miss = ['critical', 'high', 'medium'].filter((s) => !blocked.has(s));
+          if (miss.length > 0) weakAsSev.push(`${as.getAttribute('name')} (manca blocco: ${miss.join(', ')})`);
+        });
+        push({
+          id: 'BPA-OBJ-002',
+          section: 'Objects',
+          configType: 'Anti-Spyware (Inline Rules)',
+          name: 'Blocco attivo (Reset/Drop) per firme Anti-Spyware Critical, High e Medium',
+          verdict: asProfiles.length > 0 && weakAsSev.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: asProfiles.length === 0
+            ? 'Nessun profilo Anti-Spyware presente.'
+            : weakAsSev.length === 0
+            ? 'Tutte le severità Critical, High e Medium eseguono blocco attivo.'
+            : `Profili con severità non bloccate: ${weakAsSev.join('; ')}`,
+          impact: 'Lasciare la severità Medium in solo "alert" permette a beacon C2 e spyware di comunicare indisturbati.',
+          guiPath: 'Objects > Security Profiles > Anti-Spyware > Inline Policy',
+          remediation: 'Configurare azione "reset-both" o "drop" per severità critical, high e medium.',
+          reference: 'Strata Strict Anti-Spyware BPA'
+        });
+
+        // 15. Antivirus decoders (HTTP, SMB, SMTP, FTP, IMAP, POP3) su reset-both/drop
+        const reqDecoders = ['http', 'smb', 'smtp', 'ftp', 'imap', 'pop3'];
+        const weakAvDec = [];
+        avProfiles.forEach((av) => {
+          const bad = [];
+          reqDecoders.forEach((decName) => {
+            const d = av.querySelector(`decoder > entry[name="${decName}"]`);
+            const act = textOf(d, 'action', 'default');
+            const wfAct = textOf(d, 'wildfire-action', 'default');
+            if (!['reset-both', 'drop', 'reset-client', 'reset-server'].includes(act) || !['reset-both', 'drop', 'reset-client', 'reset-server'].includes(wfAct)) {
+              bad.push(decName);
+            }
+          });
+          if (bad.length > 0) weakAvDec.push(`${av.getAttribute('name')} (${bad.join(', ')})`);
+        });
+        push({
+          id: 'BPA-OBJ-003',
+          section: 'Objects',
+          configType: 'Antivirus Decoders',
+          name: 'Decoder Antivirus (HTTP, SMB, SMTP, FTP, IMAP, POP3) impostati su Reset-Both o Drop',
+          verdict: avProfiles.length > 0 && weakAvDec.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: avProfiles.length === 0
+            ? 'Nessun profilo Antivirus configurato.'
+            : weakAvDec.length === 0
+            ? 'Tutti i 6 decoder protocollo bloccano sia Action che WildFire Action.'
+            : `Decoder impostati su Alert/Default in: ${weakAvDec.join('; ')}`,
+          impact: 'I protocolli mail o file-transfer in modalità "alert" notificano il virus ma ne consentono la consegna.',
+          guiPath: 'Objects > Security Profiles > Antivirus',
+          remediation: 'Impostare Action e WildFire Action su "reset-both" per tutti i 6 decoder.',
+          reference: 'CIS PAN-OS 5.1'
+        });
+
+        // 16. Antivirus WildFire Inline Machine Learning (MLAV) attivo
+        const noMlav = avProfiles
+          .filter((av) => {
+            const mlActions = Array.from(av.querySelectorAll('decoder > entry > mlav-action, mlav-engine-filebased-enabled > entry > mlav-policy-action'));
+            if (mlActions.length === 0) return true;
+            return !mlActions.some((n) => ['reset-both', 'drop', 'enable'].includes(n.textContent.trim()));
+          })
+          .map((av) => av.getAttribute('name'));
+        push({
+          id: 'BPA-OBJ-004',
+          section: 'Objects',
+          configType: 'Antivirus Inline ML',
+          name: 'Prevenzione Zero-Day tramite WildFire Inline Machine Learning (MLAV) nei profili Antivirus',
+          verdict: avProfiles.length > 0 && noMlav.length === 0 ? 'PASS' : 'WARNING',
+          severity: 'Medium',
+          evidence: avProfiles.length === 0
+            ? 'Nessun profilo Antivirus presente.'
+            : noMlav.length === 0
+            ? 'WildFire Inline ML configurato in blocco sui profili Antivirus.'
+            : `Configurazione esplicita MLAV completa assente in: ${noMlav.join(', ')}`,
+          impact: 'Riduce la capacità di bloccare istantaneamente varianti polimorfiche di eseguibili e script malevoli mai visti prima.',
+          guiPath: 'Objects > Security Profiles > Antivirus > WildFire Inline ML',
+          remediation: 'Abilitare tutti i modelli Inline Cloud Analysis / ML su "enable (reset-both)".',
+          reference: 'Advanced Threat Prevention BPA'
+        });
+
+        // 17. Vulnerability Protection severità critical/high/medium su reset/drop
+        const weakVp = [];
+        vpProfiles.forEach((vp) => {
+          const blocked = new Set();
+          vp.querySelectorAll('rules > entry').forEach((r) => {
+            if (r.querySelector('action > reset-both, action > drop, action > reset-client, action > reset-server, action > block-ip')) {
+              membersOf(r, 'severity').forEach((s) => blocked.add(s));
+            }
+          });
+          const miss = ['critical', 'high', 'medium'].filter((s) => !blocked.has(s));
+          if (miss.length > 0) weakVp.push(`${vp.getAttribute('name')} (manca: ${miss.join(', ')})`);
+        });
+        push({
+          id: 'BPA-OBJ-005',
+          section: 'Objects',
+          configType: 'Vulnerability Protection (IPS)',
+          name: 'Blocco exploit IPS per severità Critical, High e Medium',
+          verdict: vpProfiles.length > 0 && weakVp.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: vpProfiles.length === 0
+            ? 'Nessun profilo Vulnerability Protection trovato.'
+            : weakVp.length === 0
+            ? 'Severità Critical, High e Medium bloccate su tutti i profili IPS.'
+            : `Profili IPS permissivi: ${weakVp.join('; ')}`,
+          impact: 'Espone servizi interni ed esposti a tentativi di Remote Code Execution (RCE) e vulnerabilità note.',
+          guiPath: 'Objects > Security Profiles > Vulnerability Protection',
+          remediation: 'Impostare azione "reset-both" per severità critical, high e medium.',
+          reference: 'CIS PAN-OS 5.3'
+        });
+
+        // 18. Vulnerability Protection per Host-Sweep / Brute-Force (block-ip o reset)
+        const noBruteVp = vpProfiles
+          .filter((vp) => {
+            const rules = Array.from(vp.querySelectorAll('rules > entry'));
+            return !rules.some(
+              (r) =>
+                membersOf(r, 'category').includes('brute-force') ||
+                Boolean(r.querySelector('host')) ||
+                Boolean(r.querySelector('action > block-ip'))
+            );
+          })
+          .map((vp) => vp.getAttribute('name'));
+        push({
+          id: 'BPA-OBJ-006',
+          section: 'Objects',
+          configType: 'Vulnerability Protection (Brute-Force)',
+          name: 'Regola dedicata di quarantena (Block-IP) contro Brute-Force / Host-Sweep nei profili IPS',
+          verdict: vpProfiles.length > 0 && noBruteVp.length === 0 ? 'PASS' : 'WARNING',
+          severity: 'Medium',
+          evidence: vpProfiles.length === 0
+            ? 'Nessun profilo IPS definito.'
+            : noBruteVp.length === 0
+            ? 'Regole specifiche anti-brute-force / block-ip presenti.'
+            : `Nessuna regola esplicita block-ip / brute-force in: ${noBruteVp.join(', ')}`,
+          impact: 'Un attaccante può tentare ripetuti attacchi di credential stuffing senza subire ban temporaneo dell\'IP.',
+          guiPath: 'Objects > Security Profiles > Vulnerability Protection > Rules',
+          remediation: 'Aggiungere una regola per categoria "brute-force" con azione "block-ip" (es. 300 secondi).',
+          reference: 'Palo Alto IPS Hardening Guide'
+        });
+
+        // 19. URL Filtering categorie ad alto rischio bloccate
+        const highRiskCats = ['malware', 'phishing', 'command-and-control', 'ransomware', 'newly-registered-domain', 'dynamic-dns'];
+        const weakUrl = [];
+        urlProfiles.forEach((up) => {
+          const blk = membersOf(up, 'block');
+          const miss = highRiskCats.filter((c) => !blk.includes(c));
+          if (miss.length > 0) weakUrl.push(`${up.getAttribute('name')} (non bloccate: ${miss.join(', ')})`);
+        });
+        push({
+          id: 'BPA-OBJ-007',
+          section: 'Objects',
+          configType: 'URL Filtering Categories',
+          name: 'Blocco categorie URL ad alto rischio (Malware, Phishing, C2, Ransomware, NRD, Dynamic-DNS)',
+          verdict: urlProfiles.length > 0 && weakUrl.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: urlProfiles.length === 0
+            ? 'Nessun profilo URL Filtering presente.'
+            : weakUrl.length === 0
+            ? 'Tutte le 6 categorie critiche sono impostate su Block.'
+            : `Categorie ad alto rischio non bloccate in: ${weakUrl.join('; ')}`,
+          impact: 'Newly Registered Domains (NRD) e Dynamic-DNS ospitano la maggior parte delle infrastrutture di phishing zero-hour.',
+          guiPath: 'Objects > Security Profiles > URL Filtering > Categories',
+          remediation: 'Impostare Site Access = "block" su tutte le categorie ad alto rischio incluse NRD e dynamic-dns.',
+          reference: 'CIS PAN-OS 5.5 / Advanced URL Filtering'
+        });
+
+        // 20. URL Filtering User Credential Submission prevention
+        const noCredUrl = urlProfiles
+          .filter((up) => !up.querySelector('credential-enforcement > mode') || Boolean(up.querySelector('credential-enforcement > mode > disabled')))
+          .map((up) => up.getAttribute('name'));
+        push({
+          id: 'BPA-OBJ-008',
+          section: 'Objects',
+          configType: 'URL Filtering (Credential Phishing)',
+          name: 'Prevenzione invio credenziali aziendali (User Credential Submission = Block)',
+          verdict: urlProfiles.length > 0 && noCredUrl.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: urlProfiles.length === 0
+            ? 'Nessun profilo URL Filtering presente.'
+            : noCredUrl.length === 0
+            ? 'User Credential Detection attiva e configurata in blocco.'
+            : `Credential Enforcement disabilitato su: ${noCredUrl.join(', ')}`,
+          impact: 'Consente agli utenti ingannati da link di phishing di sottoporre la propria password di dominio verso siti esterni.',
+          guiPath: 'Objects > Security Profiles > URL Filtering > User Credential Detection',
+          remediation: 'Attivare IP-User o Domain Credentials Mapping e impostare User Credential Submission = "block" sulle categorie non lavorative.',
+          reference: 'Zero Trust Anti-Phishing BPA'
+        });
+
+        // 21. WildFire Analysis inoltro any application / any file-type
+        const weakWf = wfProfiles
+          .filter((wf) => {
+            const rules = Array.from(wf.querySelectorAll('rules > entry'));
+            return !rules.some(
+              (r) =>
+                membersOf(r, 'application').includes('any') &&
+                membersOf(r, 'file-type').includes('any') &&
+                textOf(r, 'direction') === 'both'
+            );
+          })
+          .map((wf) => wf.getAttribute('name'));
+        push({
+          id: 'BPA-OBJ-009',
+          section: 'Objects',
+          configType: 'WildFire Analysis Profile',
+          name: 'Inoltro completo a WildFire Cloud (Application=any, File-Type=any, Direction=both)',
+          verdict: wfProfiles.length > 0 && weakWf.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: wfProfiles.length === 0
+            ? 'Nessun profilo WildFire Analysis presente.'
+            : weakWf.length === 0
+            ? 'Tutti i file e applicazioni sono sottoposti ad analisi WildFire.'
+            : `Inoltro WildFire parziale in: ${weakWf.join(', ')}`,
+          impact: 'File malevoli non-PE (PDF, script, Office macro, ELF, APK) sfuggono alla detonazione sandbox cloud.',
+          guiPath: 'Objects > Security Profiles > WildFire Analysis',
+          remediation: 'Configurare regola con Applications=any, File Types=any, Direction=both e Analysis=public-cloud.',
+          reference: 'CIS PAN-OS 5.6'
+        });
+
+        // 22. Log Forwarding Profile configurato verso destinazione esterna
+        const validLf = logProfiles.filter((lp) =>
+          Array.from(lp.querySelectorAll('match-list > entry')).some(
+            (e) => textOf(e, 'send-to-panorama') === 'yes' || Boolean(e.querySelector('send-syslog, send-http'))
+          )
+        );
+        push({
+          id: 'BPA-OBJ-010',
+          section: 'Objects',
+          configType: 'Log Forwarding Profiles',
+          name: 'Configurazione valida di Log Forwarding verso Strata Logging Service, Panorama o SIEM',
+          verdict: validLf.length > 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: validLf.length > 0
+            ? `${validLf.length} profili Log Forwarding configurati (${validLf.map((l) => l.getAttribute('name')).join(', ')}).`
+            : 'Nessun profilo Log Forwarding invia eventi verso collettori centralizzati.',
+          impact: 'Perdita di visibilità storica per SOC/XDR in caso di rotazione del disco locale.',
+          guiPath: 'Objects > Log Forwarding',
+          remediation: 'Creare un profilo Log Forwarding che inoltri Traffic, Threat, WildFire e URL logs.',
+          reference: 'CIS PAN-OS 3.1'
+        });
+
+        // ====================================================================
+        // DOMINIO 3: NETWORK (9 CHECK: BPA-NET-001 .. BPA-NET-009)
+        // ====================================================================
+
+        // 23. Zone prive di Zone Protection Profile
+        const noZpZones = zones.filter((z) => !textOf(z, 'network > zone-protection-profile')).map((z) => z.getAttribute('name'));
+        push({
+          id: 'BPA-NET-001',
+          section: 'Network',
+          configType: 'Security Zones',
+          name: 'Associazione di uno Zone Protection Profile a tutte le Security Zone configurate',
+          verdict: zones.length > 0 && noZpZones.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: noZpZones.length === 0
+            ? `Tutte le ${zones.length} zone possiedono uno Zone Protection Profile.`
+            : `${noZpZones.length} zone scoperte senza Zone Protection: ${noZpZones.join(', ')}`,
+          impact: 'Espone il dataplane a SYN/UDP flood, scansioni L3/L4 e IP spoofing provenienti anche da segmenti interni compromessi.',
+          guiPath: 'Network > Zones > [Zona] > Zone Protection Profile',
+          remediation: 'Associare uno Zone Protection Profile calibrato a ciascuna zona interna, DMZ ed esterna.',
+          reference: 'CIS PAN-OS 4.1'
+        });
+
+        // 24. SYN Flood con syn-cookies invece di RED
+        const noSynCookies = zpProfiles
+          .filter((zp) => textOf(zp, 'flood > tcp-syn > enable') !== 'yes' || !zp.querySelector('flood > tcp-syn > syn-cookies'))
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-002',
+          section: 'Network',
+          configType: 'Zone Protection (SYN Flood)',
+          name: 'Mitigazione TCP SYN Flood configurata con "SYN Cookies" anziché RED',
+          verdict: zpProfiles.length > 0 && noSynCookies.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noSynCookies.length === 0
+            ? 'Tutti gli Zone Protection Profile usano SYN Cookies.'
+            : `Profili che usano RED o hanno SYN Flood disattivato: ${noSynCookies.join(', ')}`,
+          impact: 'RED scarta probabilisticamente anche connessioni legittime sotto attacco, mentre SYN Cookies protegge la tabella sessioni senza falsi positivi.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Flood Protection > SYN',
+          remediation: 'Abilitare SYN Flood Protection con Action = "SYN Cookies".',
+          reference: 'CIS PAN-OS 4.2'
+        });
+
+        // 25. UDP & ICMP Flood abilitati
+        const noUdpIcmp = zpProfiles
+          .filter((zp) => textOf(zp, 'flood > udp > enable') !== 'yes' || textOf(zp, 'flood > icmp > enable') !== 'yes')
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-003',
+          section: 'Network',
+          configType: 'Zone Protection (UDP/ICMP Flood)',
+          name: 'Protezione volumetrica UDP Flood e ICMP Flood attiva',
+          verdict: zpProfiles.length > 0 && noUdpIcmp.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noUdpIcmp.length === 0
+            ? 'Flood protection UDP e ICMP attiva su tutti i profili.'
+            : `UDP/ICMP Flood disabilitati in: ${noUdpIcmp.join(', ')}`,
+          impact: 'Rischio saturazione delle sessioni hardware del firewall tramite pacchetti UDP/ICMP ad alto pps.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Flood Protection',
+          remediation: 'Abilitare sia UDP che ICMP Flood Protection.',
+          reference: 'CIS PAN-OS 4.2'
+        });
+
+        // 26. Reconnaissance TCP/UDP port scan & host sweep protection
+        const weakScan = zpProfiles
+          .filter((zp) => {
+            const entries = Array.from(zp.querySelectorAll('scan > entry'));
+            if (entries.length < 3) return true;
+            return entries.some((e) => Boolean(e.querySelector('action > alert, action > allow')));
+          })
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-004',
+          section: 'Network',
+          configType: 'Zone Protection (Reconnaissance)',
+          name: 'Blocco attivo (Block-IP) di TCP/UDP Port Scan e Host Sweep',
+          verdict: zpProfiles.length > 0 && weakScan.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : weakScan.length === 0
+            ? 'Tutte le firme Reconnaissance (8001, 8002, 8003) bloccano l\'IP attaccante.'
+            : `Reconnaissance parziale o in semplice Alert su: ${weakScan.join(', ')}`,
+          impact: 'Consente mappatura libera delle porte aperte e discovery degli host attivi.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Reconnaissance Protection',
+          remediation: 'Abilitare codici 8001, 8002, 8003 e 8006 impostando Action = "block-ip".',
+          reference: 'CIS PAN-OS 4.3'
+        });
+
+        // 27. Spoofed IP address protection
+        const noSpoof = zpProfiles.filter((zp) => textOf(zp, 'discard-ip-spoof') !== 'yes').map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-005',
+          section: 'Network',
+          configType: 'Zone Protection (Anti-Spoofing)',
+          name: 'Scarto pacchetti con IP sorgente falsificato (Discard Spoofed IP)',
+          verdict: zpProfiles.length > 0 && noSpoof.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noSpoof.length === 0
+            ? 'discard-ip-spoof="yes" attivo su tutti gli Zone Protection Profile.'
+            : `Anti-spoofing disattivato su: ${noSpoof.join(', ')}`,
+          impact: 'Attaccanti possono iniettare pacchetti falsificando IP sorgenti appartenenti a subnet interne fidate.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Packet Based Attack Protection > IP Drop',
+          remediation: 'Spuntare "Spoofed IP address" in ogni Zone Protection Profile.',
+          reference: 'CIS PAN-OS 4.4'
+        });
+
+        // 28. Fragmented traffic & Strict IP Address Check
+        const noFragStrict = zpProfiles
+          .filter((zp) => textOf(zp, 'discard-ip-frag') !== 'yes' || textOf(zp, 'strict-ip-check') !== 'yes')
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-006',
+          section: 'Network',
+          configType: 'Zone Protection (IP Integrity)',
+          name: 'Abilitazione di Strict IP Address Check e controllo traffico IP frammentato',
+          verdict: zpProfiles.length > 0 && noFragStrict.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noFragStrict.length === 0
+            ? 'Strict IP Check e Discard IP Frag abilitati.'
+            : `Strict IP Check o Discard IP Frag non attivi in: ${noFragStrict.join(', ')}`,
+          impact: 'Frammenti IP ad-hoc possono tentare l\'evasione di ispezioni stateless o attaccare stack legacy.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Packet Based Attack Protection > IP Drop',
+          remediation: 'Abilitare "Strict IP Address Check" e valutare "Fragmented traffic" sulle zone esposte.',
+          reference: 'Palo Alto DoS & Zone Protection BPA'
+        });
+
+        // 29. Malformed / Bad IP Options Drop
+        const noBadOpt = zpProfiles
+          .filter(
+            (zp) =>
+              textOf(zp, 'discard-malformed-option') !== 'yes' ||
+              textOf(zp, 'discard-strict-source-routing') !== 'yes' ||
+              textOf(zp, 'discard-loose-source-routing') !== 'yes'
+          )
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-007',
+          section: 'Network',
+          configType: 'Zone Protection (IP Options Drop)',
+          name: 'Blocco IP Options pericolose (Strict/Loose Source Routing e Malformed Options)',
+          verdict: zpProfiles.length > 0 && noBadOpt.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noBadOpt.length === 0
+            ? 'Tutte le opzioni IP di source-routing e malformate vengono scartate.'
+            : `Drop IP Options incompleto su: ${noBadOpt.join(', ')}`,
+          impact: 'IP Source Routing permette all\'attaccante di forzare il percorso di ritorno dei pacchetti aggirando il routing asimmetrico.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Packet Based Attack Protection > IP Drop',
+          remediation: 'Abilitare Bad Option, Strict Source Routing, Loose Source Routing e Unknowniego/Record Route.',
+          reference: 'CIS PAN-OS 4.4'
+        });
+
+        // 30. TCP Split Handshake & SYN-with-Data Drop
+        const noTcpDrop = zpProfiles
+          .filter((zp) => textOf(zp, 'tcp-reject-non-syn', 'yes') !== 'yes' || textOf(zp, 'discard-tcp-split-handshake') !== 'yes' || textOf(zp, 'discard-tcp-syn-with-data') !== 'yes')
+          .map((zp) => zp.getAttribute('name'));
+        push({
+          id: 'BPA-NET-008',
+          section: 'Network',
+          configType: 'Zone Protection (TCP Drop)',
+          name: 'Protezione anomalie TCP (Split Handshake, SYN-with-Data e Reject Non-SYN)',
+          verdict: zpProfiles.length > 0 && noTcpDrop.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: zpProfiles.length === 0
+            ? 'Nessuno Zone Protection Profile presente.'
+            : noTcpDrop.length === 0
+            ? 'Controlli TCP Drop completi su tutti i profili.'
+            : `Manca Split Handshake o SYN-with-Data drop su: ${noTcpDrop.join(', ')}`,
+          impact: 'Lo split-handshake TCP e payload nel pacchetto SYN sono tecniche classiche di evasione IDS/IPS.',
+          guiPath: 'Network > Network Profiles > Zone Protection > Packet Based Attack Protection > TCP Drop',
+          remediation: 'Spuntare TCP Reject Non-SYN, Split Handshake e SYN with Data.',
+          reference: 'CIS PAN-OS 4.4'
+        });
+
+        // 31. IKE & IPSec Crypto Profiles privi di algoritmi deboli
+        const badCrypto = [];
+        ikeProfiles.forEach((p) => {
+          const weak = [
+            ...membersOf(p, 'hash').filter((h) => ['md5', 'sha1'].includes(h)),
+            ...membersOf(p, 'dh-group').filter((g) => ['group1', 'group2', 'group5'].includes(g)),
+            ...membersOf(p, 'encryption').filter((e) => ['des', '3des'].includes(e))
+          ];
+          if (weak.length > 0) badCrypto.push(`IKE:${p.getAttribute('name')}(${weak.join(',')})`);
+        });
+        ipsecProfiles.forEach((p) => {
+          const dh = textOf(p, 'dh-group', 'no-pfs');
+          const encs = membersOf(p, 'esp > encryption');
+          const isGcm = encs.every((e) => e.includes('gcm'));
+          const weak = [
+            ...membersOf(p, 'esp > authentication').filter((a) => ['md5', 'sha1'].includes(a) || (!isGcm && a === 'none')),
+            ...encs.filter((e) => ['des', '3des', 'null'].includes(e)),
+            ...(['no-pfs', 'group1', 'group2', 'group5'].includes(dh) ? [`dh:${dh}`] : [])
+          ];
+          if (weak.length > 0) badCrypto.push(`IPSec:${p.getAttribute('name')}(${weak.join(',')})`);
+        });
+        push({
+          id: 'BPA-NET-009',
+          section: 'Network',
+          configType: 'IKE & IPSec Crypto Profiles',
+          name: 'Assenza di cifrari e gruppi DH deprecati (MD5, SHA-1, DES/3DES, DH Group 1/2/5)',
+          verdict: badCrypto.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: badCrypto.length === 0
+            ? 'Tutti i profili VPN IKE/IPSec adottano crittografia moderna (AES-GCM, SHA-256+, DH >= 14).'
+            : `Algoritmi obsoleti rilevati: ${badCrypto.join('; ')}`,
+          impact: 'Tunnel VPN site-to-site vulnerabili ad attacchi di downgrade e collisione (Sweet32 / Logjam).',
+          guiPath: 'Network > Network Profiles > IKE Crypto / IPSec Crypto',
+          remediation: 'Migrare a IKEv2 con AES-256-GCM, SHA-256/384 e Diffie-Hellman Group 14, 19 o 20.',
+          reference: 'NIST SP 800-77r1'
+        });
+
+        // ====================================================================
+        // DOMINIO 4: DEVICE & MANAGEMENT (9 CHECK: BPA-DEV-001 .. BPA-DEV-009)
+        // ====================================================================
+
+        // 32. Interfaccia MGT senza HTTP e Telnet
+        const noTelnet = textOf(sysEl, 'service > disable-telnet', 'yes') === 'yes';
+        const noHttp = textOf(sysEl, 'service > disable-http', 'yes') === 'yes';
+        push({
+          id: 'BPA-DEV-001',
+          section: 'Device',
+          configType: 'Management Interface Services',
+          name: 'Disabilitazione di HTTP e Telnet sull\'interfaccia dedicata Management (MGT)',
+          verdict: noTelnet && noHttp ? 'PASS' : 'FAIL',
+          severity: 'Critical',
+          evidence: `Stato MGT: disable-telnet=${noTelnet ? 'yes' : 'no'}, disable-http=${noHttp ? 'yes' : 'no'}.`,
+          impact: 'Credenziali di amministrazione e session token intercettabili in chiaro sulla rete di gestione.',
+          guiPath: 'Device > Setup > Management > Management Interface Settings',
+          remediation: 'Selezionare sia "Disable HTTP" che "Disable Telnet".',
+          reference: 'CIS PAN-OS 1.1.2'
+        });
+
+        // 33. Management Interface Permitted IP Addresses configurati
+        const mgtPermIps = sysEl ? Array.from(sysEl.querySelectorAll('permitted-ip > entry')) : [];
+        push({
+          id: 'BPA-DEV-002',
+          section: 'Device',
+          configType: 'Management Interface ACL',
+          name: 'Configurazione di "Permitted IP Addresses" sull\'interfaccia Management',
+          verdict: mgtPermIps.length > 0 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: mgtPermIps.length > 0
+            ? `${mgtPermIps.length} subnet/host autorizzati (${mgtPermIps.map((e) => e.getAttribute('name')).join(', ')}).`
+            : 'Nessun Permitted IP configurato su MGT: accesso aperto da qualsiasi IP raggiungibile.',
+          impact: 'Espone la WebUI e SSH del piano di gestione a scansioni, brute-force o exploit zero-day da reti non autorizzate.',
+          guiPath: 'Device > Setup > Management > Management Interface Settings > Permitted IP Addresses',
+          remediation: 'Limitare rigorosamente l\'accesso alle sole jump-host SOC/Admin.',
+          reference: 'CIS PAN-OS 1.2.2'
+        });
+
+        // 34. Management Profiles su interfacce dataplane senza HTTP/Telnet/SSH esposti senza ACL
+        const badMgmtProfs = mgmtProfiles
+          .filter((mp) => {
+            const http = textOf(mp, 'http', 'no') === 'yes';
+            const telnet = textOf(mp, 'telnet', 'no') === 'yes';
+            const admin = textOf(mp, 'https', 'no') === 'yes' || textOf(mp, 'ssh', 'no') === 'yes';
+            const hasAcl = mp.querySelectorAll('permitted-ip > entry').length > 0;
+            return http || telnet || (admin && !hasAcl);
+          })
+          .map((mp) => mp.getAttribute('name'));
+        push({
+          id: 'BPA-DEV-003',
+          section: 'Device',
+          configType: 'Interface Management Profiles',
+          name: 'Hardening degli Interface Management Profile su interfacce Dataplane',
+          verdict: mgmtProfiles.length === 0 || badMgmtProfs.length === 0 ? 'PASS' : 'FAIL',
+          severity: 'Critical',
+          evidence: mgmtProfiles.length === 0
+            ? 'Nessun profilo di management esposto su interfacce dataplane.'
+            : badMgmtProfs.length === 0
+            ? 'Tutti gli Interface Mgmt Profile sono protetti da Permitted IP e privi di HTTP/Telnet.'
+            : `Profili Management insicuri: ${badMgmtProfs.join(', ')}`,
+          impact: 'Esporre il management plane su interfacce dataplane amplia drasticamente la superficie d\'attacco critica.',
+          guiPath: 'Network > Network Profiles > Interface Mgmt',
+          remediation: 'Rimuovere HTTP/Telnet/HTTPS/SSH dalle interfacce dataplane o vincolarli con Permitted IP.',
+          reference: 'CIS PAN-OS 1.2.1 / CISA BOD 23-02'
+        });
+
+        // 35. Password Complexity conforme
+        const pwdOn = textOf(pwdEl, 'enabled', 'no') === 'yes';
+        const pwdLen = parseInt(textOf(pwdEl, 'minimum-length', '0'), 10);
+        const pwdUp = parseInt(textOf(pwdEl, 'minimum-uppercase-letters', '0'), 10);
+        const pwdLow = parseInt(textOf(pwdEl, 'minimum-lowercase-letters', '0'), 10);
+        const pwdNum = parseInt(textOf(pwdEl, 'minimum-numeric-letters', '0'), 10);
+        const pwdSpec = parseInt(textOf(pwdEl, 'minimum-special-characters', '0'), 10);
+        const pwdHist = parseInt(textOf(pwdEl, 'password-history-count', '0'), 10);
+        const pwdOk = pwdOn && pwdLen >= 12 && pwdUp >= 1 && pwdLow >= 1 && pwdNum >= 1 && pwdSpec >= 1 && pwdHist >= 12;
+        push({
+          id: 'BPA-DEV-004',
+          section: 'Device',
+          configType: 'Password Complexity',
+          name: 'Requisiti minimi Password Complexity (Length >= 12, Maiusc/Minusc/Num/Speciali, History >= 12)',
+          verdict: pwdOk ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: `enabled=${pwdOn ? 'yes' : 'no'}, min-length=${pwdLen}, special=${pwdSpec}, history=${pwdHist}.`,
+          impact: 'Account amministrativi locali vulnerabili ad attacchi dizionario o riutilizzo di password storiche.',
+          guiPath: 'Device > Setup > Management > Minimum Password Complexity',
+          remediation: 'Abilitare Password Complexity con lunghezza >= 12, almeno 1 carattere per classe e storico >= 12.',
+          reference: 'CIS PAN-OS 1.4'
+        });
+
+        // 36. Admin Idle Timeout <= 10 minuti
+        const idleMin = parseInt(textOf(sysEl, 'idle-timeout', '60'), 10);
+        push({
+          id: 'BPA-DEV-005',
+          section: 'Device',
+          configType: 'Session Idle Timeout',
+          name: 'Timeout di inattività amministrativa (Idle Timeout) <= 10 minuti',
+          verdict: idleMin > 0 && idleMin <= 10 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: `Idle Timeout attuale: ${idleMin} minuti (soglia massima raccomandata: 10 minuti).`,
+          impact: 'Postazioni amministrative incustodite mantengono sessioni superuser attive.',
+          guiPath: 'Device > Setup > Management > Authentication Settings > Idle Timeout',
+          remediation: 'Impostare Idle Timeout a 10 minuti.',
+          reference: 'CIS PAN-OS 1.3.2 / PCI-DSS 8.2.8'
+        });
+
+        // 37. API Key Lifetime configurato (> 0)
+        const apiLife = parseInt(textOf(sysEl, 'api-key-lifetime', '0'), 10);
+        push({
+          id: 'BPA-DEV-006',
+          section: 'Device',
+          configType: 'XML/REST API Security',
+          name: 'Scadenza automatica delle chiavi API (API Key Lifetime > 0)',
+          verdict: apiLife > 0 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: apiLife > 0 ? `API Key Lifetime impostato a ${apiLife} minuti.` : 'api-key-lifetime = 0 (nessuna scadenza chiavi API).',
+          impact: 'Una chiave API trapelata in repository o script mantiene validità perpetua.',
+          guiPath: 'Device > Setup > Management > Authentication Settings > API Key Lifetime',
+          remediation: 'Impostare una durata massima per le API key (es. 43200 minuti = 30 giorni).',
+          reference: 'Zero Trust API Governance'
+        });
+
+        // 38. NTP Primario e Secondario configurati
+        const ntp1 = textOf(sysEl, 'ntp-servers > primary-ntp-server > ntp-server-address');
+        const ntp2 = textOf(sysEl, 'ntp-servers > secondary-ntp-server > ntp-server-address');
+        push({
+          id: 'BPA-DEV-007',
+          section: 'Device',
+          configType: 'NTP Synchronization',
+          name: 'Ridondanza server orari NTP (Primary + Secondary NTP Server)',
+          verdict: ntp1 && ntp2 ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: `Primary NTP: ${ntp1 || 'Assente'} | Secondary NTP: ${ntp2 || 'Assente'}.`,
+          impact: 'Drift dell\'orologio di sistema invalida certificati TLS, token SAML/Kerberos e timestamp forensi dei log.',
+          guiPath: 'Device > Setup > Services > NTP',
+          remediation: 'Configurare sia il server NTP primario che il secondario.',
+          reference: 'CIS PAN-OS 1.6.2'
+        });
+
+        // 39. SNMPv3 (divieto V1/V2c)
+        const hasSnmpV2 = Boolean(sysEl && sysEl.querySelector('snmp-setting > access-setting > version > v2c'));
+        push({
+          id: 'BPA-DEV-008',
+          section: 'Device',
+          configType: 'SNMP Polling',
+          name: 'Utilizzo esclusivo di SNMPv3 autenticato e cifrato (divieto SNMPv2c)',
+          verdict: !hasSnmpV2 ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: hasSnmpV2 ? 'SNMPv2c attivo con community string in chiaro.' : 'Nessuna community SNMPv2c in chiaro configurata.',
+          impact: 'Intercettazione della community string su rete e lettura non autorizzata di MIB di sistema e tabelle ARP/routing.',
+          guiPath: 'Device > Setup > Operations > SNMP Setup',
+          remediation: 'Passare a SNMPv3 (AuthPriv SHA + AES).',
+          reference: 'CIS PAN-OS 1.5.1'
+        });
+
+        // 40. Dynamic Updates schedulati con download-and-install
+        const thUpd =
+          textOf(sysEl, 'update-schedule > threats > recurring > daily > action') ||
+          textOf(sysEl, 'update-schedule > threats > recurring > every-30-mins > action') ||
+          textOf(sysEl, 'update-schedule > threats > recurring > hourly > action');
+        const avUpd =
+          textOf(sysEl, 'update-schedule > anti-virus > recurring > hourly > action') ||
+          textOf(sysEl, 'update-schedule > anti-virus > recurring > daily > action');
+        const wfUpd =
+          Boolean(sysEl && sysEl.querySelector('update-schedule > wildfire > recurring > real-time')) ||
+          textOf(sysEl, 'update-schedule > wildfire > recurring > every-min > action') === 'download-and-install';
+        const updOk = thUpd === 'download-and-install' && avUpd === 'download-and-install' && wfUpd;
+        push({
+          id: 'BPA-DEV-009',
+          section: 'Device',
+          configType: 'Dynamic Content Updates',
+          name: 'Schedulazione automatica "download-and-install" per Threats, Antivirus e WildFire Real-Time',
+          verdict: updOk ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: `Threats=${thUpd || 'assente'}, Antivirus=${avUpd || 'assente'}, WildFire Real-Time=${wfUpd ? 'yes' : 'no'}.`,
+          impact: 'Se impostato su "download-only", le nuove firme anti-ransomware e CVE scaricate non entrano in funzione.',
+          guiPath: 'Device > Dynamic Updates',
+          remediation: 'Configurare download-and-install automatico per Applications & Threats, Antivirus e WildFire Real-Time.',
+          reference: 'CIS PAN-OS 1.7'
+        });
+
+        // ====================================================================
+        // DOMINIO 5: TELEMETRY & HIGH AVAILABILITY (5 CHECK: BPA-TEL-001 .. 005)
+        // ====================================================================
+
+        // 41. Device Telemetry completa per Strata Cloud Manager
+        const tHealth = textOf(sysEl, 'device-telemetry > device-health-performance') === 'yes';
+        const tUsage = textOf(sysEl, 'device-telemetry > product-usage') === 'yes';
+        const tThreat = textOf(sysEl, 'device-telemetry > threat-prevention') === 'yes';
+        const tRegion = textOf(sysEl, 'device-telemetry > region');
+        push({
+          id: 'BPA-TEL-001',
+          section: 'Telemetry & HA',
+          configType: 'Strata Device Telemetry',
+          name: 'Abilitazione completa Device Telemetry (Health, Product Usage, Threat Prevention e Region) per SCM',
+          verdict: tHealth && tUsage && tThreat && Boolean(tRegion) ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: `Health=${tHealth ? 'yes' : 'no'}, Usage=${tUsage ? 'yes' : 'no'}, Threat=${tThreat ? 'yes' : 'no'}, Region=${tRegion || 'non impostata'}.`,
+          impact: 'Dati incompleti su Strata Cloud Manager Command Center, AIOps e Posture Center.',
+          guiPath: 'Device > Setup > Telemetry',
+          remediation: 'Attivare tutte le categorie di telemetria selezionando la Region geografica conforme (es. Europe/Americas).',
+          reference: 'Strata Cloud Manager Onboarding BPA'
+        });
+
+        // 42. High Availability abilitata (ridondanza hardware)
+        const haEnabled = textOf(haEl, 'enabled', 'no') === 'yes';
+        push({
+          id: 'BPA-TEL-002',
+          section: 'Telemetry & HA',
+          configType: 'High Availability Cluster',
+          name: 'Ridondanza cluster High Availability (Active/Passive o Active/Active) abilitata',
+          verdict: haEnabled ? 'PASS' : 'WARNING',
+          severity: 'Medium',
+          evidence: haEnabled ? 'Cluster High Availability attivo sulla coppia NGFW.' : 'Nodo configurato come standalone (HA disabilitata).',
+          impact: 'Un guasto hardware o un riavvio per upgrade PAN-OS comporta downtime completo della sede (Single Point of Failure).',
+          guiPath: 'Device > High Availability > General',
+          remediation: 'Implementare coppia HA Active/Passive per perimetri critici o documentare l\'eccezione architetturale.',
+          reference: 'Palo Alto High Availability BPA'
+        });
+
+        // 43. HA Preemption disabilitata (anti-flapping)
+        const haPreempt = textOf(haEl, 'group > election-option > preemptive', 'no') === 'yes';
+        push({
+          id: 'BPA-TEL-003',
+          section: 'Telemetry & HA',
+          configType: 'HA Election Settings',
+          name: 'Disabilitazione di "Preemptive" nel cluster HA per prevenire failback multipli (flapping)',
+          verdict: !haEnabled || !haPreempt ? 'PASS' : 'FAIL',
+          severity: 'Medium',
+          evidence: !haEnabled ? 'HA non attiva.' : `Preemptive = ${haPreempt ? 'yes (ATTIVO - Non conforme)' : 'no (Conforme)'}.`,
+          impact: 'Un nodo primario instabile che si riavvia ciclicamente riprende forzatamente il ruolo Active causando ripetuti drop.',
+          guiPath: 'Device > High Availability > General > Election Settings',
+          remediation: 'Deselezionare l\'opzione "Preemptive" su entrambi i membri del cluster.',
+          reference: 'CIS / PAN-OS HA Best Practice'
+        });
+
+        // 44. HA Link & Path Monitoring configurati
+        const linkMon = textOf(haEl, 'group > monitoring > link-monitoring > enabled', 'no') === 'yes';
+        const pathMon = textOf(haEl, 'group > monitoring > path-monitoring > enabled', 'no') === 'yes';
+        push({
+          id: 'BPA-TEL-004',
+          section: 'Telemetry & HA',
+          configType: 'HA Link & Path Monitoring',
+          name: 'Attivazione congiunta di Link Monitoring e Path Monitoring per rilevazione guasti L1-L3',
+          verdict: !haEnabled || (linkMon && pathMon) ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: !haEnabled ? 'HA non attiva.' : `Link Monitoring=${linkMon ? 'yes' : 'no'}, Path Monitoring=${pathMon ? 'yes' : 'no'}.`,
+          impact: 'Senza Path Monitoring ICMP, un blackhole upstream oltre lo switch L2 adiacente non innesca il failover HA.',
+          guiPath: 'Device > High Availability > Link and Path Monitoring',
+          remediation: 'Abilitare sia Link Monitoring che Path Monitoring verso next-hop affidabili.',
+          reference: 'Palo Alto HA Resilience BPA'
+        });
+
+        // 45. HA Passive Link State = auto e Config Sync attivo
+        const passiveState = textOf(haEl, 'group > election-option > passive-link-state', 'shutdown');
+        const cfgSync = textOf(haEl, 'group > configuration-synchronization > enabled', 'yes') === 'yes';
+        push({
+          id: 'BPA-TEL-005',
+          section: 'Telemetry & HA',
+          configType: 'HA Fast Failover & Sync',
+          name: 'Impostazione "Passive Link State = auto" e Configuration Synchronization attiva',
+          verdict: !haEnabled || (passiveState === 'auto' && cfgSync) ? 'PASS' : 'FAIL',
+          severity: 'High',
+          evidence: !haEnabled
+            ? 'HA non attiva.'
+            : `Passive Link State="${passiveState}" (atteso: "auto"), Config Sync=${cfgSync ? 'yes' : 'no'}.`,
+          impact: 'Con Passive Link State su "shutdown", la rinegoziazione fisica delle porte sul nodo passivo rallenta il failover di diversi secondi.',
+          guiPath: 'Device > High Availability > General > Active/Passive Settings',
+          remediation: 'Impostare Passive Link State su "auto" e verificare Enable Config Sync.',
+          reference: 'Sub-Second HA Failover BPA'
+        });
+
+        return results;
+      }
+
+      // ======================================================================
+      // 5. PARSER RISPOSTA JSON STRATA CLOUD MANAGER POSTURE API
+      // ======================================================================
+      function parsePostureApiJson(jsonObj) {
+        const root = jsonObj.data || jsonObj;
+        const bp = root.best_practices || root.bestPractices || root.checks || root.results;
+        if (!bp) {
+          throw new Error('JSON non riconosciuto: proprietà "best_practices" mancante.');
+        }
+
+        const out = [];
+        let seq = 1;
+
+        const normSection = (s) => {
+          const l = String(s || '').toLowerCase();
+          if (l.includes('polic')) return 'Policies';
+          if (l.includes('object') || l.includes('profile')) return 'Objects';
+          if (l.includes('network') || l.includes('zone') || l.includes('vpn')) return 'Network';
+          if (l.includes('telemetry') || l.includes('ha') || l.includes('high')) return 'Telemetry & HA';
+          return 'Device';
+        };
+
+        const normSev = (s) => {
+          const l = String(s || '').toLowerCase();
+          if (l.includes('crit')) return 'Critical';
+          if (l.includes('high')) return 'High';
+          if (l.includes('low')) return 'Low';
+          return 'Medium';
+        };
+
+        const normVerdict = (item) => {
+          if (typeof item.check_passed === 'boolean') return item.check_passed ? 'PASS' : 'FAIL';
+          if (typeof item.passed === 'boolean') return item.passed ? 'PASS' : 'FAIL';
+          const v = String(item.verdict || item.status || item.result || '').toUpperCase();
+          if (['PASS', 'PASSED', 'TRUE', 'COMPLIANT'].includes(v)) return 'PASS';
+          if (['WARN', 'WARNING', 'NOTE'].includes(v)) return 'WARNING';
+          return 'FAIL';
+        };
+
+        const addEntry = (item, secKey, cfgKey) => {
+          if (!item || typeof item !== 'object') return;
+          const warns = Array.isArray(item.warnings)
+            ? item.warnings.map((w) => (typeof w === 'string' ? w : w.message || JSON.stringify(w)))
+            : [];
+          const verdict = normVerdict(item);
+          out.push({
+            id: String(item.check_id || item.id || 'SCM-' + String(seq++).padStart(3, '0')),
+            section: normSection(item.section || secKey),
+            configType: String(item.config_type || cfgKey || 'Posture Check').replace(/_/g, ' '),
+            name: String(item.check_name || item.name || item.title || item.description || `${cfgKey} Check`),
+            verdict,
+            severity: normSev(item.severity || (verdict === 'FAIL' ? 'High' : 'Medium')),
+            evidence: String(item.evidence || warns.join(' | ') || item.rule_name || `Verdetto API: ${verdict}`),
+            impact: String(item.rationale || item.impact || item.risk || 'Valutazione cloud eseguita da Strata Cloud Manager Posture API.'),
+            guiPath: String(item.gui_path || item.ui_path || item.location || `${secKey || 'NGFW'} > ${cfgKey || 'Config'}`),
+            remediation: String(item.recommendation || item.remediation || warns[0] || 'Applicare la Best Practice Palo Alto Networks.'),
+            reference: String(item.framework || 'Strata Cloud Manager Posture API')
+          });
+        };
+
+        if (Array.isArray(bp)) {
+          bp.forEach((it) => addEntry(it, it.section, it.config_type));
+        } else {
+          Object.entries(bp).forEach(([secKey, secVal]) => {
+            if (Array.isArray(secVal)) {
+              secVal.forEach((it) => addEntry(it, secKey, secKey));
+            } else if (secVal && typeof secVal === 'object') {
+              Object.entries(secVal).forEach(([cfgKey, cfgVal]) => {
+                if (Array.isArray(cfgVal)) cfgVal.forEach((it) => addEntry(it, secKey, cfgKey));
+                else if (cfgVal && typeof cfgVal === 'object') addEntry(cfgVal, secKey, cfgKey);
+              });
+            }
+          });
+        }
+
+        return {
+          checks: out,
+          deviceInfo: root.device_info || null
+        };
+      }
+
+      // ======================================================================
+      // 6. GENERATORE SCRIPT PRECOMPILATI (ARTICOLO LIVECOMMUNITY 1261455)
+      // ======================================================================
+      function buildAutomationScript(lang) {
+        const clientId = document.getElementById('scm-client-id').value.trim() || 'bpa-sa@1234567890.iam.panserviceaccount.com';
+        const tsgId = document.getElementById('scm-tsg-id').value.trim() || '1234567890';
+        const reqName = document.getElementById('scm-req-name').value.trim() || 'SecOps Architect';
+        const reqEmail = document.getElementById('scm-req-email').value.trim() || 'secops@azienda.it';
+        const fam = document.getElementById('scm-meta-family').value.trim() || state.deviceMeta.family;
+        const mod = document.getElementById('scm-meta-model').value.trim() || state.deviceMeta.model;
+        const ser = document.getElementById('scm-meta-serial').value.trim() || state.deviceMeta.serial;
+        const ver = document.getElementById('scm-meta-version').value.trim() || state.deviceMeta.version;
+        const host = state.deviceMeta.hostname || 'ngfw';
+
+        if (lang === 'powershell') {
+          return `# ============================================================================
+# Palo Alto Networks NGFW BPA via Strata Cloud Manager Posture API (1261455)
+# Dispositivo precompilato: ${host} (${mod} | Family ${fam} | PAN-OS ${ver})
+# ============================================================================
+$ClientId     = "${clientId}"
+$ClientSecret = "INSERISCI_CLIENT_SECRET_QUI"
+$TsgId        = "${tsgId}"
+$XmlPath      = ".\\running-config-${host}.xml"
+$GzPath       = ".\\running-config-${host}.xml.gz"
+$OutJson      = ".\\bpa-result-${host}.json"
+
+# Step 1: OAuth2 Access Token (TTL 15 minuti)
+$Basic = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$($ClientId):$($ClientSecret)"))
+$Tok = Invoke-RestMethod -Method Post -Uri "https://auth.apps.paloaltonetworks.com/oauth2/access_token" \`
+  -Headers @{ Authorization = "Basic $Basic"; "Content-Type" = "application/x-www-form-urlencoded" } \`
+  -Body "grant_type=client_credentials&scope=tsg_id:$TsgId"
+
+# Step 2: Richiesta Job BPA e Presigned Upload URL (HTTP 201)
+$Body = @{
+  requester_name  = "${reqName}"
+  requester_email = "${reqEmail}"
+  family          = "${fam}"
+  model           = "${mod}"
+  serial          = "${ser}"
+  version         = "${ver}"
+} | ConvertTo-Json
+
+$Job = Invoke-RestMethod -Method Post \`
+  -Uri "https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/config-file-upload" \`
+  -Headers @{ Authorization = "Bearer $($Tok.access_token)"; "Content-Type" = "application/json" } \`
+  -Body $Body
+
+# Step 3: Compressione GZIP di running-config.xml e PUT su upload_url
+$RawBytes = [IO.File]::ReadAllBytes((Resolve-Path $XmlPath))
+$Fs = New-Object IO.FileStream($GzPath, [IO.FileMode]::Create)
+$Gz = New-Object IO.Compression.GZipStream($Fs, [IO.Compression.CompressionMode]::Compress)
+$Gz.Write($RawBytes, 0, $RawBytes.Length); $Gz.Close(); $Fs.Close()
+
+Invoke-RestMethod -Method Put -Uri $Job.upload_url \`
+  -Headers @{ "Content-Type" = "text/plain"; "Content-Encoding" = "gzip" } -InFile $GzPath | Out-Null
+
+# Step 4: Polling risultato ogni 20s e salvataggio JSON per Strata BPA Studio
+do {
+  Start-Sleep -Seconds 20
+  $Res = Invoke-RestMethod -Method Get \`
+    -Uri "https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/$($Job.task_id)/bpa-result" \`
+    -Headers @{ Authorization = "Bearer $($Tok.access_token)" }
+  Write-Host "Task $($Job.task_id) -> $($Res.status)"
+} while ($Res.status -in @("QUEUED", "IN_PROGRESS", "PENDING", "RUNNING"))
+
+$Res | ConvertTo-Json -Depth 30 | Out-File -FilePath $OutJson -Encoding utf8
+Write-Host "Completato! Trascina $OutJson nella pagina web Strata BPA Studio." -ForegroundColor Green`;
+        }
+
+        if (lang === 'python') {
+          return `#!/usr/bin/env python3
+# Palo Alto Networks NGFW BPA via Strata Cloud Manager Posture API (Guida 1261455)
+# Dispositivo precompilato: ${host} (${mod} | Serial ${ser} | PAN-OS ${ver})
+import gzip, json, time, requests
+
+CLIENT_ID = "${clientId}"
+CLIENT_SECRET = "INSERISCI_CLIENT_SECRET_QUI"
+TSG_ID = "${tsgId}"
+XML_FILE = "running-config-${host}.xml"
+OUT_JSON = "bpa-result-${host}.json"
+
+# 1. OAuth2 Access Token
+tok = requests.post(
+    "https://auth.apps.paloaltonetworks.com/oauth2/access_token",
+    auth=(CLIENT_ID, CLIENT_SECRET),
+    data={"grant_type": "client_credentials", "scope": f"tsg_id:{TSG_ID}"},
+    timeout=30,
+).json()["access_token"]
+
+headers = {"Authorization": f"Bearer {tok}", "Accept": "application/json"}
+
+# 2. Inizializzazione Job Upload
+job = requests.post(
+    "https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/config-file-upload",
+    headers=headers,
+    json={
+        "requester_name": "${reqName}",
+        "requester_email": "${reqEmail}",
+        "family": "${fam}",
+        "model": "${mod}",
+        "serial": "${ser}",
+        "version": "${ver}",
+    },
+    timeout=30,
+).json()
+
+# 3. Compressione GZIP & PUT su Presigned URL
+with open(XML_FILE, "rb") as f:
+    gz_data = gzip.compress(f.read())
+
+requests.put(
+    job["upload_url"],
+    data=gz_data,
+    headers={"Content-Type": "text/plain", "Content-Encoding": "gzip"},
+    timeout=120,
+).raise_for_status()
+
+# 4. Polling bpa-result
+while True:
+    time.sleep(20)
+    res = requests.get(
+        f"https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/{job['task_id']}/bpa-result",
+        headers=headers,
+        timeout=30,
+    ).json()
+    print("Stato:", res.get("status"))
+    if res.get("status") == "COMPLETED":
+        with open(OUT_JSON, "w", encoding="utf-8") as out:
+            json.dump(res, out, indent=2)
+        print(f"Salvato in {OUT_JSON}! Trascinalo in Strata BPA Studio.")
+        break`;
+        }
+
+        return `#!/usr/bin/env bash
+# Palo Alto Networks NGFW BPA via cURL + jq (Guida LIVEcommunity 1261455)
+set -euo pipefail
+
+CLIENT_ID="${clientId}"
+CLIENT_SECRET="INSERISCI_CLIENT_SECRET_QUI"
+TSG_ID="${tsgId}"
+XML_FILE="running-config-${host}.xml"
+
+# 1. OAuth2 Token
+TOKEN=$(curl -sS -X POST "https://auth.apps.paloaltonetworks.com/oauth2/access_token" \\
+  -u "$CLIENT_ID:$CLIENT_SECRET" \\
+  -d "grant_type=client_credentials&scope=tsg_id:$TSG_ID" | jq -r '.access_token')
+
+# 2. Creazione Job BPA
+JOB=$(curl -sS -X POST "https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/config-file-upload" \\
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \\
+  -d '{"requester_name":"${reqName}","requester_email":"${reqEmail}","family":"${fam}","model":"${mod}","serial":"${ser}","version":"${ver}"}')
+
+TASK_ID=$(echo "$JOB" | jq -r '.task_id')
+UPLOAD_URL=$(echo "$JOB" | jq -r '.upload_url')
+
+# 3. Compressione GZIP e PUT
+gzip -c "$XML_FILE" > "$XML_FILE.gz"
+curl -sS -X PUT "$UPLOAD_URL" \\
+  -H "Content-Type: text/plain" -H "Content-Encoding: gzip" \\
+  --data-binary "@$XML_FILE.gz"
+
+# 4. Download risultato (ripetere finché status == COMPLETED)
+sleep 25
+curl -sS -H "Authorization: Bearer $TOKEN" \\
+  "https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/$TASK_ID/bpa-result" > "bpa-result-${host}.json"
+echo "Salvato bpa-result-${host}.json"`;
+      }
+
+      // ======================================================================
+      // 7. RENDERING INTERFACCIA UTENTE E DASHBOARD
+      // ======================================================================
+      function showBanner(type, title, message) {
+        const banner = document.getElementById('status-banner');
+        const icon = document.getElementById('status-icon');
+        const titleEl = document.getElementById('status-title');
+        const msgEl = document.getElementById('status-message');
+
+        banner.className = 'rounded-xl p-4 border flex items-start justify-between gap-3 no-print ';
+        if (type === 'loading') {
+          banner.className += 'bg-pan-cyan/10 border-pan-cyan/35 text-sky-200';
+          icon.innerHTML = '<svg class="w-5 h-5 text-pan-cyan animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>';
+        } else if (type === 'error') {
+          banner.className += 'bg-rose-500/15 border-rose-500/40 text-rose-200';
+          icon.innerHTML = '<svg class="w-5 h-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>';
+        } else {
+          banner.className += 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200';
+          icon.innerHTML = '<svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>';
+        }
+
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const activePanel = document.getElementById('tab-' + tabId);
+        if (activePanel) activePanel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-tab') === tabId;
+          btn.className = isCurrent
+            ? 'nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-pan-orange text-white bg-white/[0.03] whitespace-nowrap transition-all cursor-pointer'
+            : 'nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-all cursor-pointer';
+        });
+
+        if (tabId === 'api') renderScriptBox();
+      }
+
+      function syncMetadataUI() {
+        const m = state.deviceMeta;
+        document.getElementById('meta-hostname').textContent = m.hostname;
+        document.getElementById('meta-model-badge').textContent = `${m.model} (Family ${m.family})`;
+        document.getElementById('meta-version-badge').textContent = `PAN-OS ${m.version}`;
+        document.getElementById('meta-serial').textContent = m.serial;
+        document.getElementById('meta-origin').textContent = state.originLabel;
+        document.getElementById('meta-filename').textContent = state.fileName;
+        document.getElementById('nav-checks-badge').textContent = String(state.checks.length);
+
+        // Inspector tab
+        document.getElementById('inspect-xml-path').textContent = state.xmlSourcePath || 'N/A (JSON Import)';
+        document.getElementById('inspect-xml-size').textContent = state.xmlContent ? formatBytes(state.xmlContent.length) : '0 B';
+        document.getElementById('inspect-tar-count').textContent = `${state.tarEntriesCount} voci`;
+        document.getElementById('inspect-hw-summary').textContent = `${m.model} / ${m.family} / ${m.serial}`;
+        document.getElementById('inspect-xml-preview').textContent = state.xmlContent
+          ? state.xmlContent.slice(0, 900) + '\n... [troncato nell\'anteprima]'
+          : '// Report caricato da JSON Posture API';
+
+        // Sync form campi Posture API
+        document.getElementById('scm-meta-family').value = m.family;
+        document.getElementById('scm-meta-model').value = m.model;
+        document.getElementById('scm-meta-serial').value = m.serial;
+        document.getElementById('scm-meta-version').value = m.version;
+
+        document.getElementById('print-timestamp').textContent =
+          'Generato il ' + new Date().toLocaleString('it-IT') + ' • Host: ' + m.hostname;
+      }
+
+      function renderKpis() {
+        const total = state.checks.length;
+        const pass = state.checks.filter((c) => c.verdict === 'PASS').length;
+        const fail = state.checks.filter((c) => c.verdict === 'FAIL').length;
+        const warn = state.checks.filter((c) => c.verdict === 'WARNING').length;
+        const critFail = state.checks.filter((c) => c.verdict === 'FAIL' && c.severity === 'Critical').length;
+        const score = total > 0 ? Math.round((pass / total) * 100) : 0;
+
+        document.getElementById('kpi-score-pct').textContent = score + '%';
+        document.getElementById('kpi-pass-count').textContent = String(pass);
+        document.getElementById('kpi-fail-count').textContent = String(fail);
+        document.getElementById('kpi-warn-count').textContent = String(warn);
+        document.getElementById('kpi-crit-count').textContent = String(critFail);
+        document.getElementById('kpi-total-checks').textContent = `${total} check`;
+
+        // SVG Gauge Ring
+        const circumference = 2 * Math.PI * 52;
+        const offset = circumference - (score / 100) * circumference;
+        const ring = document.getElementById('kpi-gauge-circle');
+        const badge = document.getElementById('kpi-posture-badge');
+
+        ring.style.strokeDasharray = circumference.toFixed(2);
+        ring.style.strokeDashoffset = offset.toFixed(2);
+
+        if (score >= 80) {
+          ring.style.stroke = '#10B981';
+          badge.className = 'mt-3 px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+          badge.textContent = 'Postura Solida (Conforme)';
+        } else if (score >= 55) {
+          ring.style.stroke = '#F59E0B';
+          badge.className = 'mt-3 px-3 py-1 rounded-full text-xs font-semibold border bg-amber-500/15 text-amber-300 border-amber-500/35';
+          badge.textContent = 'Rischio Moderato — Remediation Consigliata';
+        } else {
+          ring.style.stroke = '#FA582D';
+          badge.className = 'mt-3 px-3 py-1 rounded-full text-xs font-semibold border bg-pan-orange/15 text-pan-orange border-pan-orange/40';
+          badge.textContent = 'Esposizione Elevata — Intervento Prioritario';
+        }
+
+        // Breakdown Severità (FAIL + WARN)
+        const sevStyles = {
+          Critical: 'bg-rose-500/15 border-rose-500/30 text-rose-300',
+          High: 'bg-pan-orange/15 border-pan-orange/30 text-orange-300',
+          Medium: 'bg-amber-500/15 border-amber-500/30 text-amber-300',
+          Low: 'bg-sky-500/15 border-sky-500/30 text-sky-300'
+        };
+        const sevHtml = ['Critical', 'High', 'Medium', 'Low']
+          .map((sev) => {
+            const cnt = state.checks.filter((c) => c.verdict !== 'PASS' && c.severity === sev).length;
+            return `<div class="rounded-lg border px-2 py-1.5 ${sevStyles[sev]}">
+              <div class="text-sm font-extrabold">${cnt}</div>
+              <div class="text-[10px] font-semibold uppercase">${sev}</div>
+            </div>`;
+          })
+          .join('');
+        document.getElementById('severity-pills-row').innerHTML = sevHtml;
+
+        // Barre Categorie
+        const cats = ['Policies', 'Objects', 'Network', 'Device', 'Telemetry & HA'];
+        const barsHtml = cats
+          .map((cat) => {
+            const sub = state.checks.filter((c) => c.section === cat);
+            const subPass = sub.filter((c) => c.verdict === 'PASS').length;
+            const pct = sub.length > 0 ? Math.round((subPass / sub.length) * 100) : 0;
+            const barColor = pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-pan-orange';
+            return `<div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-200 print-text-dark">${escapeHtml(cat)}</span>
+                <span class="font-mono text-slate-400 print-text-muted">${subPass}/${sub.length} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-pan-bg overflow-hidden border border-pan-border/60">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+          })
+          .join('');
+        document.getElementById('category-bars-container').innerHTML = barsHtml;
+      }
+
+      function getFilteredChecks() {
+        const q = state.filters.search.trim().toLowerCase();
+        const vOrder = { FAIL: 3, WARNING: 2, PASS: 1 };
+        const sOrder = { Critical: 4, High: 3, Medium: 2, Low: 1 };
+
+        return state.checks
+          .filter((c) => {
+            if (state.filters.category !== 'ALL' && c.section !== state.filters.category) return false;
+            if (state.filters.verdict === 'NON_PASS' && c.verdict === 'PASS') return false;
+            if (['PASS', 'FAIL', 'WARNING'].includes(state.filters.verdict) && c.verdict !== state.filters.verdict) return false;
+            if (state.filters.severity !== 'ALL' && c.severity !== state.filters.severity) return false;
+            if (q) {
+              const hay = `${c.id} ${c.section} ${c.configType} ${c.name} ${c.evidence} ${c.remediation} ${c.reference}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (vOrder[b.verdict] !== vOrder[a.verdict]) return vOrder[b.verdict] - vOrder[a.verdict];
+            if (sOrder[b.severity] !== sOrder[a.severity]) return sOrder[b.severity] - sOrder[a.severity];
+            return a.id.localeCompare(b.id);
+          });
+      }
+
+      function renderChecksList() {
+        const list = getFilteredChecks();
+        document.getElementById('filtered-counter-text').textContent =
+          `Visualizzati ${list.length} controlli su ${state.checks.length}`;
+
+        const container = document.getElementById('checks-list-container');
+        if (list.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl bg-pan-surface border border-pan-border p-10 text-center">
+            <p class="text-sm font-semibold text-slate-300">Nessun controllo corrisponde ai filtri selezionati.</p>
+            <p class="text-xs text-slate-500 mt-1">Prova a modificare la ricerca testuale o a reimpostare i filtri.</p>
+          </div>`;
+          return;
+        }
+
+        const sevBadgeClass = {
+          Critical: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+          High: 'bg-pan-orange/15 text-orange-300 border-pan-orange/35',
+          Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+          Low: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+        };
+
+        const verdictPill = (v) => {
+          if (v === 'PASS') {
+            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">&#10003; PASS</span>';
+          }
+          if (v === 'WARNING') {
+            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">&#9888; WARNING</span>';
+          }
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">&#10005; FAIL</span>';
+        };
+
+        container.innerHTML = list
+          .map((c) => {
+            const isOpen = state.expandedIds.has(c.id);
+            const leftAccent =
+              c.verdict === 'PASS'
+                ? 'border-l-emerald-500'
+                : c.verdict === 'WARNING'
+                ? 'border-l-amber-500'
+                : 'border-l-rose-500';
+
+            return `<article class="rounded-xl bg-pan-surface border border-pan-border border-l-4 ${leftAccent} overflow-hidden shadow-md print-card">
+              <button type="button" data-toggle-id="${escapeHtml(c.id)}"
+                class="w-full text-left px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/[0.02] transition-colors cursor-pointer">
+                <div class="space-y-1 pr-2">
+                  <div class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="font-mono font-bold text-pan-cyan">${escapeHtml(c.id)}</span>
+                    <span class="px-2 py-0.5 rounded bg-pan-card border border-pan-border text-slate-300 font-semibold">${escapeHtml(c.section)}</span>
+                    <span class="text-slate-400">${escapeHtml(c.configType)}</span>
+                  </div>
+                  <h4 class="text-sm font-bold text-white print-text-dark">${escapeHtml(c.name)}</h4>
+                  <p class="text-xs text-slate-400 print-text-muted line-clamp-1">${escapeHtml(c.evidence)}</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border ${sevBadgeClass[c.severity] || sevBadgeClass.Medium}">
+                    ${escapeHtml(c.severity)}
+                  </span>
+                  ${verdictPill(c.verdict)}
+                  <svg class="w-4 h-4 text-slate-400 transition-transform no-print ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </button>
+
+              <div class="check-details-panel ${isOpen ? 'block' : 'hidden'} px-4 sm:px-5 py-4 bg-pan-bg/65 border-t border-pan-border grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div class="space-y-2.5">
+                  <div>
+                    <span class="font-bold uppercase tracking-wider text-[10px] text-pan-cyan">Evidenza Rilevata nel TSF / XML</span>
+                    <p class="mt-0.5 text-slate-200 print-text-dark font-mono text-[11.5px] bg-pan-card/80 p-2.5 rounded-lg border border-pan-border/80">${escapeHtml(c.evidence)}</p>
+                  </div>
+                  <div>
+                    <span class="font-bold uppercase tracking-wider text-[10px] text-rose-400">Impatto di Sicurezza</span>
+                    <p class="mt-0.5 text-slate-300 print-text-muted">${escapeHtml(c.impact)}</p>
+                  </div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <div>
+                    <span class="font-bold uppercase tracking-wider text-[10px] text-emerald-400">Remediation Raccomandata</span>
+                    <p class="mt-0.5 text-slate-200 print-text-dark">${escapeHtml(c.remediation)}</p>
+                  </div>
+                  <div class="flex flex-wrap gap-4 pt-1">
+                    <div>
+                      <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Percorso GUI PAN-OS / SCM</span>
+                      <p class="mt-0.5 font-mono text-[11px] text-amber-300 print-text-dark">${escapeHtml(c.guiPath)}</p>
+                    </div>
+                    <div>
+                      <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Framework / Benchmark</span>
+                      <p class="mt-0.5 text-slate-300 print-text-muted font-semibold">${escapeHtml(c.reference)}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+          })
+          .join('');
+      }
+
+      function renderScriptBox() {
+        document.getElementById('generated-script-box').textContent = buildAutomationScript(state.scriptLang);
+      }
+
+      function renderAll() {
+        syncMetadataUI();
+        renderKpis();
+        renderChecksList();
+        renderScriptBox();
+      }
+
+      // ======================================================================
+      // 8. GESTIONE CARICAMENTO FILE (.TGZ, .TAR.GZ, .TAR, .XML, .JSON)
+      // ======================================================================
+      async function handleIncomingFile(file) {
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        showBanner('loading', 'Elaborazione file in corso...', `Lettura di "${file.name}" (${formatBytes(file.size)}) nella memoria del browser...`);
+
+        try {
+          const buf = await file.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+
+          // Caso A: JSON Posture API
+          if (lower.endsWith('.json')) {
+            const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+            const { checks, deviceInfo } = parsePostureApiJson(parsed);
+            if (!checks.length) throw new Error('Nessun controllo trovato nel file JSON.');
+            state.checks = checks;
+            state.xmlContent = '';
+            state.xmlSourcePath = file.name;
+            state.tarEntriesCount = checks.length;
+            state.fileName = file.name;
+            state.originLabel = 'Strata Posture API (JSON Import)';
+            if (deviceInfo) {
+              state.deviceMeta = {
+                hostname: deviceInfo.hostname || state.deviceMeta.hostname,
+                family: String(deviceInfo.family || state.deviceMeta.family),
+                model: String(deviceInfo.model || state.deviceMeta.model),
+                serial: String(deviceInfo.serial || state.deviceMeta.serial),
+                version: String(deviceInfo.version || state.deviceMeta.version)
+              };
+            }
+            renderAll();
+            switchTab('dashboard');
+            showBanner('success', 'Report Posture API Importato', `Caricati ${checks.length} risultati da "${file.name}".`);
+            return;
+          }
+
+          // Decompressione GZIP se presente magic number 0x1f 0x8b
+          const isGzip = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
+          let payload = bytes;
+          if (isGzip || lower.endsWith('.tgz') || lower.endsWith('.gz')) {
+            showBanner('loading', 'Decompressione GZIP Nativa...', 'Estrazione stream compresso tramite DecompressionStream("gzip")...');
+            payload = await gunzipUint8(bytes);
+          }
+
+          // Verifica se il contenuto decompresso è direttamente XML
+          const head = new TextDecoder('utf-8', { fatal: false }).decode(payload.subarray(0, 300)).trimStart();
+          if (head.startsWith('<?xml') || head.startsWith('<config') || lower.endsWith('.xml') || lower.endsWith('.xml.gz')) {
+            const xmlStr = new TextDecoder('utf-8', { fatal: false }).decode(payload);
+            const meta = parseDeviceMetadata(xmlStr, '');
+            const checks = evaluatePanOs45Checks(xmlStr);
+
+            state.xmlContent = xmlStr;
+            state.xmlSourcePath = file.name;
+            state.tarEntriesCount = 1;
+            state.fileName = file.name;
+            state.originLabel = 'Motore BPA Locale (Config XML)';
+            state.deviceMeta = meta;
+            state.checks = checks;
+
+            renderAll();
+            switchTab('dashboard');
+            showBanner('success', 'Configurazione XML Analizzata', `Valutati ${checks.length} controlli PAN-OS per l'host ${meta.hostname}.`);
+            return;
+          }
+
+          // Altrimenti decodifica archivio TAR del Tech Support File (TSF)
+          showBanner('loading', 'Ispezione Archivio TAR TSF...', 'Ricerca di running-config.xml e metadati show system info...');
+          const tarRes = extractPanTsfFromTar(payload);
+          if (!tarRes.xmlContent) {
+            throw new Error(
+              `Archivio TAR letto (${tarRes.totalFiles} file), ma non è stato trovato running-config.xml in saved-configs/. Verifica che sia un TSF NGFW completo.`
+            );
+          }
+
+          const meta = parseDeviceMetadata(tarRes.xmlContent, tarRes.systemInfoText);
+          const checks = evaluatePanOs45Checks(tarRes.xmlContent);
+
+          state.xmlContent = tarRes.xmlContent;
+          state.xmlSourcePath = tarRes.xmlPath;
+          state.tarEntriesCount = tarRes.totalFiles;
+          state.fileName = file.name;
+          state.originLabel = 'Motore BPA Locale (TSF Estratto)';
+          state.deviceMeta = meta;
+          state.checks = checks;
+
+          renderAll();
+          switchTab('dashboard');
+          showBanner(
+            'success',
+            'Tech Support File (TSF) Analizzato con Successo',
+            `Ispezionati ${tarRes.totalFiles} file nel TSF, estratto "${tarRes.xmlPath}" per ${meta.hostname} (${meta.model}, PAN-OS ${meta.version}).`
+          );
+        } catch (err) {
+          showBanner('error', 'Errore Elaborazione File', err.message || 'Formato archivio non riconosciuto.');
+        }
+      }
+
+      // ======================================================================
+      // 9. ESECUZIONE LIVE STRATA CLOUD MANAGER POSTURE API (STEP 1-4)
+      // ======================================================================
+      function updateStepPills(activeStep) {
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById('step-pill-' + i);
+          if (i < activeStep) {
+            el.className = 'px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300';
+          } else if (i === activeStep) {
+            el.className = 'px-2.5 py-2 rounded-xl bg-pan-orange/20 border border-pan-orange text-white animate-pulse';
+          } else {
+            el.className = 'px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400';
+          }
+        }
+      }
+
+      function appendApiLog(line) {
+        const box = document.getElementById('api-console-log');
+        const ts = new Date().toLocaleTimeString('it-IT');
+        box.textContent += `\n[${ts}] ${line}`;
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function executeLivePostureApi() {
+        if (!state.xmlContent) {
+          showBanner('error', 'XML Mancante', 'Carica prima un TSF o un file running-config.xml.');
+          return;
+        }
+        const clientId = document.getElementById('scm-client-id').value.trim();
+        const clientSecret = document.getElementById('scm-client-secret').value;
+        const tsgId = document.getElementById('scm-tsg-id').value.trim();
+        const reqName = document.getElementById('scm-req-name').value.trim() || 'SecOps';
+        const reqEmail = document.getElementById('scm-req-email').value.trim() || 'secops@azienda.it';
+        const corsProxy = document.getElementById('scm-cors-proxy').value.trim();
+
+        if (!clientId || !clientSecret || !tsgId) {
+          appendApiLog('ERRORE: Inserisci Client ID, Client Secret e TSG ID del Service Account.');
+          return;
+        }
+
+        const wrapUrl = (url) => {
+          if (!corsProxy) return url;
+          if (corsProxy.includes('{url}')) return corsProxy.replace('{url}', encodeURIComponent(url));
+          return corsProxy.endsWith('/') ? corsProxy + url : corsProxy + '/' + url;
+        };
+
+        const ctrl = new AbortController();
+        state.apiAbortController = ctrl;
+        document.getElementById('btn-abort-api').classList.remove('hidden');
+        document.getElementById('api-console-log').textContent = '[Avvio] Inizializzazione workflow Strata Cloud Manager Posture API...';
+
+        try {
+          // Step 1: OAuth2
+          updateStepPills(1);
+          appendApiLog(`Step 1/4: POST OAuth2 token per scope tsg_id:${tsgId}...`);
+          const tokRes = await fetch(wrapUrl('https://auth.apps.paloaltonetworks.com/oauth2/access_token'), {
+            method: 'POST',
+            headers: {
+              Authorization: 'Basic ' + btoa(`${clientId}:${clientSecret}`),
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({ grant_type: 'client_credentials', scope: `tsg_id:${tsgId}` }),
+            signal: ctrl.signal
+          });
+          if (!tokRes.ok) throw new Error(`OAuth2 HTTP ${tokRes.status}`);
+          const { access_token: token } = await tokRes.json();
+          appendApiLog('Token OAuth2 ricevuto.');
+
+          // Step 2: Job Init
+          updateStepPills(2);
+          const bodyMeta = {
+            requester_name: reqName,
+            requester_email: reqEmail,
+            family: document.getElementById('scm-meta-family').value.trim(),
+            model: document.getElementById('scm-meta-model').value.trim(),
+            serial: document.getElementById('scm-meta-serial').value.trim(),
+            version: document.getElementById('scm-meta-version').value.trim()
+          };
+          appendApiLog(`Step 2/4: POST config-file-upload (${bodyMeta.model}, PAN-OS ${bodyMeta.version})...`);
+          const jobRes = await fetch(wrapUrl('https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/config-file-upload'), {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyMeta),
+            signal: ctrl.signal
+          });
+          if (!jobRes.ok) throw new Error(`Creazione Job HTTP ${jobRes.status}`);
+          const { task_id: taskId, upload_url: uploadUrl } = await jobRes.json();
+          appendApiLog(`Task creato: ${taskId}`);
+
+          // Step 3: GZIP + PUT
+          updateStepPills(3);
+          const gzBytes = await gzipStringToUint8(state.xmlContent);
+          appendApiLog(`Step 3/4: XML compresso in GZIP (${formatBytes(gzBytes.byteLength)}). Invio PUT su Presigned URL...`);
+          const putRes = await fetch(wrapUrl(uploadUrl), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'text/plain', 'Content-Encoding': 'gzip' },
+            body: gzBytes,
+            signal: ctrl.signal
+          });
+          if (!putRes.ok) throw new Error(`Upload PUT HTTP ${putRes.status}`);
+          appendApiLog('Upload GZIP completato.');
+
+          // Step 4: Polling
+          updateStepPills(4);
+          for (let i = 1; i <= 25; i++) {
+            appendApiLog(`Step 4/4: Attesa 20s per polling #${i}...`);
+            await new Promise((resolve, reject) => {
+              const t = setTimeout(resolve, 20000);
+              ctrl.signal.addEventListener('abort', () => {
+                clearTimeout(t);
+                reject(new Error('Annullato dall\'utente.'));
+              });
+            });
+            const pollRes = await fetch(
+              wrapUrl(`https://api.strata.paloaltonetworks.com/posture/checks/v1/reports/${encodeURIComponent(taskId)}/bpa-result`),
+              { headers: { Authorization: `Bearer ${token}` }, signal: ctrl.signal }
+            );
+            if (!pollRes.ok) throw new Error(`Polling HTTP ${pollRes.status}`);
+            const pollJson = await pollRes.json();
+            appendApiLog(`Stato Task ${taskId}: ${pollJson.status}`);
+            if (pollJson.status === 'COMPLETED') {
+              const { checks } = parsePostureApiJson(pollJson);
+              state.checks = checks;
+              state.originLabel = `Strata Posture API Live (${taskId.slice(0, 8)})`;
+              updateStepPills(5);
+              renderAll();
+              switchTab('dashboard');
+              showBanner('success', 'Report Cloud Posture API Completato', `Importati ${checks.length} controlli ufficiali da Strata Cloud Manager.`);
+              break;
+            }
+            if (pollJson.status === 'FAILED') throw new Error('Elaborazione remota fallita (FAILED).');
+          }
+        } catch (err) {
+          const corsHint =
+            err instanceof TypeError
+              ? 'Blocco CORS del browser rilevato (normale su GitHub Pages senza proxy). Usa lo Script PowerShell/Python qui a fianco e trascina il JSON risultante nella pagina!'
+              : err.message;
+          appendApiLog('ERRORE: ' + corsHint);
+          updateStepPills(0);
+        } finally {
+          document.getElementById('btn-abort-api').classList.add('hidden');
+        }
+      }
+
+      // ======================================================================
+      // 10. ESPORTAZIONE CSV EXCEL (BOM UTF-8), JSON & XML
+      // ======================================================================
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function exportCsv() {
+        const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const header = 'Section,ConfigType,CheckId,CheckName,Verdict,Severity,Evidence,Recommendation,GuiPath';
+        const lines = state.checks.map((c) =>
+          [c.section, c.configType, c.id, c.name, c.verdict, c.severity, c.evidence, c.remediation, c.guiPath].map(q).join(',')
+        );
+        const csv = '\uFEFF' + [header, ...lines].join('\r\n');
+        downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `BPA_Report_${state.deviceMeta.hostname}.csv`);
+      }
+
+      function exportJson() {
+        const nested = {};
+        state.checks.forEach((c) => {
+          const sKey = c.section.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+          const tKey = c.configType.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+          if (!nested[sKey]) nested[sKey] = {};
+          if (!nested[sKey][tKey]) nested[sKey][tKey] = [];
+          nested[sKey][tKey].push({
+            check_id: c.id,
+            check_name: c.name,
+            verdict: c.verdict,
+            check_passed: c.verdict === 'PASS',
+            severity: c.severity,
+            evidence: c.evidence,
+            rationale: c.impact,
+            recommendation: c.remediation,
+            gui_path: c.guiPath,
+            framework: c.reference
+          });
+        });
+
+        const payload = {
+          status: 'COMPLETED',
+          generated_at: new Date().toISOString(),
+          device_info: state.deviceMeta,
+          best_practices: nested
+        };
+        downloadBlob(
+          new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+          `bpa-result-${state.deviceMeta.hostname}.json`
+        );
+      }
+
+      function copyTextClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      // ======================================================================
+      // 11. REGISTRAZIONE EVENT LISTENERS & AVVIO AUTOMATICO DEMO PA-450
+      // ======================================================================
+      function loadDefaultDemo() {
+        state.xmlContent = DEMO_RUNNING_CONFIG_XML;
+        state.xmlSourcePath = 'opt/pancfg/mgmt/saved-configs/running-config.xml';
+        state.tarEntriesCount = 64;
+        state.fileName = 'tsf_PA450-HQ-EDGE-01_11.2.3.tgz (Demo)';
+        state.originLabel = 'Motore BPA Locale (Demo PA-450)';
+        state.deviceMeta = parseDeviceMetadata(DEMO_RUNNING_CONFIG_XML, DEMO_SYSTEM_INFO);
+        state.checks = evaluatePanOs45Checks(DEMO_RUNNING_CONFIG_XML);
+        state.expandedIds = new Set(['BPA-POL-001', 'BPA-DEV-001']);
+        renderAll();
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Tab clicks
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.getElementById('btn-goto-api').addEventListener('click', () => switchTab('api'));
+
+        // File Picker & Drag-and-Drop su tutta la finestra e sulla dropzone
+        const fileInput = document.getElementById('global-file-input');
+        document.getElementById('btn-quick-upload').addEventListener('click', () => fileInput.click());
+        document.getElementById('dropzone-box').addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handleIncomingFile(e.target.files[0]);
+          fileInput.value = '';
+        });
+
+        const dz = document.getElementById('dropzone-box');
+        ['dragenter', 'dragover'].forEach((evtName) => {
+          window.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            dz.classList.add('border-pan-orange', 'bg-pan-orange/5');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evtName) => {
+          window.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            dz.classList.remove('border-pan-orange', 'bg-pan-orange/5');
+          });
+        });
+        window.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleIncomingFile(e.dataTransfer.files[0]);
+          }
+        });
+
+        // Demo reset button
+        document.getElementById('btn-load-demo').addEventListener('click', () => {
+          loadDefaultDemo();
+          switchTab('dashboard');
+          showBanner('success', 'Demo PA-450 Caricata', 'Ripristinata configurazione dimostrativa PAN-OS 11.2.3 con 45 controlli valutati.');
+        });
+
+        // Banner close
+        document.getElementById('status-close').addEventListener('click', () => {
+          document.getElementById('status-banner').classList.add('hidden');
+        });
+
+        // Filtri Dashboard
+        document.getElementById('filter-search').addEventListener('input', (e) => {
+          state.filters.search = e.target.value;
+          renderChecksList();
+        });
+        document.getElementById('filter-category').addEventListener('change', (e) => {
+          state.filters.category = e.target.value;
+          renderChecksList();
+        });
+        document.getElementById('filter-verdict').addEventListener('change', (e) => {
+          state.filters.verdict = e.target.value;
+          renderChecksList();
+        });
+        document.getElementById('filter-severity').addEventListener('change', (e) => {
+          state.filters.severity = e.target.value;
+          renderChecksList();
+        });
+        document.getElementById('btn-reset-filters').addEventListener('click', () => {
+          state.filters = { search: '', category: 'ALL', verdict: 'ALL', severity: 'ALL' };
+          document.getElementById('filter-search').value = '';
+          document.getElementById('filter-category').value = 'ALL';
+          document.getElementById('filter-verdict').value = 'ALL';
+          document.getElementById('filter-severity').value = 'ALL';
+          renderChecksList();
+        });
+
+        // Expand / Collapse
+        document.getElementById('btn-expand-all').addEventListener('click', () => {
+          getFilteredChecks().forEach((c) => state.expandedIds.add(c.id));
+          renderChecksList();
+        });
+        document.getElementById('btn-collapse-all').addEventListener('click', () => {
+          state.expandedIds.clear();
+          renderChecksList();
+        });
+        document.getElementById('checks-list-container').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-toggle-id]');
+          if (!btn) return;
+          const id = btn.getAttribute('data-toggle-id');
+          if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+          else state.expandedIds.add(id);
+          renderChecksList();
+        });
+
+        // Export buttons
+        document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+        document.getElementById('btn-export-json').addEventListener('click', exportJson);
+        document.getElementById('btn-print-pdf').addEventListener('click', () => window.print());
+        document.getElementById('btn-download-xml').addEventListener('click', () => {
+          if (!state.xmlContent) {
+            showBanner('error', 'XML Non Disponibile', 'Il report corrente proviene da un file JSON e non include un running-config.xml.');
+            return;
+          }
+          downloadBlob(
+            new Blob([state.xmlContent], { type: 'application/xml;charset=utf-8' }),
+            `running-config-${state.deviceMeta.hostname}.xml`
+          );
+        });
+
+        // Auto-estrazione TSG ID e aggiornamento live script
+        document.getElementById('scm-client-id').addEventListener('input', (e) => {
+          const m = e.target.value.match(/@(\d+)\.iam\.panserviceaccount\.com/i);
+          if (m && m[1]) document.getElementById('scm-tsg-id').value = m[1];
+          renderScriptBox();
+        });
+        ['scm-tsg-id', 'scm-req-name', 'scm-req-email', 'scm-meta-family', 'scm-meta-model', 'scm-meta-serial', 'scm-meta-version'].forEach(
+          (id) => document.getElementById(id).addEventListener('input', renderScriptBox)
+        );
+
+        // Selezione linguaggio script
+        document.querySelectorAll('.script-lang-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.scriptLang = btn.getAttribute('data-lang');
+            document.querySelectorAll('.script-lang-btn').forEach((b) => {
+              b.className =
+                b.getAttribute('data-lang') === state.scriptLang
+                  ? 'script-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-orange text-white cursor-pointer'
+                  : 'script-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
+            });
+            renderScriptBox();
+          });
+        });
+
+        // Copia script
+        document.getElementById('btn-copy-script').addEventListener('click', () => {
+          copyTextClipboard(buildAutomationScript(state.scriptLang));
+          const lbl = document.getElementById('copy-script-label');
+          lbl.textContent = 'Copiato!';
+          setTimeout(() => (lbl.textContent = 'Copia Script'), 2000);
+        });
+
+        // Live API Run / Abort
+        document.getElementById('btn-run-live-api').addEventListener('click', executeLivePostureApi);
+        document.getElementById('btn-abort-api').addEventListener('click', () => {
+          if (state.apiAbortController) state.apiAbortController.abort();
+        });
+
+        // Caricamento iniziale immediato Demo PA-450
+        loadDefaultDemo();
+      });
+    })();
+  </script>
+</body>
+</html>
