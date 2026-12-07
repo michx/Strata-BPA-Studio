@@ -602,9 +602,10 @@
 
             <div>
               <label class="block text-slate-300 font-semibold mb-1" for="scm-cors-proxy">
-                CORS Proxy URL (Opzionale per chiamate dirette da GitHub Pages)
+                CORS Proxy URL (predefinito: Worker Cloudflare strata-bpa-proxy)
               </label>
-              <input id="scm-cors-proxy" type="text" placeholder="Es. https://tuo-worker.workers.dev/?url={url}"
+              <input id="scm-cors-proxy" type="text" value="https://strata-bpa-proxy.micheleddd.workers.dev/?url={url}"
+                placeholder="https://strata-bpa-proxy.micheleddd.workers.dev/?url={url}"
                 class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white font-mono text-xs focus:outline-none focus:border-pan-cyan" />
             </div>
           </div>
@@ -1032,7 +1033,8 @@
           verdict: 'ALL',
           severity: 'ALL'
         },
-        apiAbortController: null
+        apiAbortController: null,
+        lastApiRawResponse: null
       };
 
       // ======================================================================
@@ -2474,12 +2476,70 @@
       // ======================================================================
       // 5. PARSER RISPOSTA JSON STRATA CLOUD MANAGER POSTURE API
       // ======================================================================
-      function parsePostureApiJson(jsonObj) {
-        const root = jsonObj.data || jsonObj;
-        const bp = root.best_practices || root.bestPractices || root.checks || root.results;
-        if (!bp) {
-          throw new Error('JSON non riconosciuto: proprietà "best_practices" mancante.');
+      /** Se il valore è una stringa JSON la decodifica, altrimenti lo restituisce invariato. */
+      function maybeParseJsonString(v) {
+        if (typeof v !== 'string') return v;
+        const t = v.trim();
+        if (!(t.startsWith('{') || t.startsWith('['))) return v;
+        try {
+          return JSON.parse(t);
+        } catch (_) {
+          return v;
         }
+      }
+
+      /**
+       * Cerca ricorsivamente il nodo con i risultati dei controlli nella risposta
+       * bpa-result (la struttura non è documentata su pan.dev): prima le chiavi
+       * specifiche (best_practices), poi quelle generiche (checks/results/...).
+       * Gestisce anche risultati annidati in wrapper (data/result/report) o
+       * serializzati come stringa JSON.
+       */
+      function findPostureNode(jsonObj) {
+        const STRONG = ['best_practices', 'bestPractices', 'bpa_result', 'bpaResult'];
+        const WEAK = ['checks', 'results', 'findings', 'items'];
+        const isNonEmpty = (v) => (Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' && Object.keys(v).length > 0);
+
+        const search = (keys) => {
+          const queue = [{ node: maybeParseJsonString(jsonObj), depth: 0 }];
+          while (queue.length) {
+            const { node, depth } = queue.shift();
+            if (!node || typeof node !== 'object' || depth > 6) continue;
+            if (!Array.isArray(node)) {
+              for (const k of keys) {
+                const v = maybeParseJsonString(node[k]);
+                if (isNonEmpty(v)) return { bp: v, root: node };
+              }
+            }
+            for (const v of Object.values(node)) {
+              const child = maybeParseJsonString(v);
+              if (child && typeof child === 'object') queue.push({ node: child, depth: depth + 1 });
+            }
+          }
+          return null;
+        };
+        return search(STRONG) || search(WEAK);
+      }
+
+      /** Riassunto compatto della struttura di un JSON (chiavi e tipi) per la diagnostica. */
+      function describeJsonShape(v, depth = 0) {
+        v = maybeParseJsonString(v);
+        if (Array.isArray(v)) return depth >= 2 || !v.length ? `[${v.length}]` : `[${v.length}× ${describeJsonShape(v[0], depth + 1)}]`;
+        if (v && typeof v === 'object') {
+          const keys = Object.keys(v);
+          if (depth >= 2) return `{${keys.slice(0, 8).join(', ')}${keys.length > 8 ? ', …' : ''}}`;
+          return `{ ${keys.slice(0, 15).map((k) => `${k}: ${describeJsonShape(v[k], depth + 1)}`).join(', ')}${keys.length > 15 ? ', …' : ''} }`;
+        }
+        if (typeof v === 'string') return v.length > 40 ? 'string' : JSON.stringify(v);
+        return String(v);
+      }
+
+      function parsePostureApiJson(jsonObj) {
+        const found = findPostureNode(jsonObj);
+        if (!found) {
+          throw new Error('JSON non riconosciuto: nessun nodo con i risultati dei controlli (best_practices/checks/results). Struttura ricevuta: ' + describeJsonShape(jsonObj));
+        }
+        const { bp, root } = found;
 
         const out = [];
         let seq = 1;
@@ -2546,9 +2606,13 @@
           });
         }
 
+        if (!out.length) {
+          throw new Error('JSON riconosciuto ma senza controlli leggibili. Struttura ricevuta: ' + describeJsonShape(jsonObj));
+        }
+
         return {
           checks: out,
-          deviceInfo: root.device_info || null
+          deviceInfo: root.device_info || root.deviceInfo || (jsonObj && jsonObj.device_info) || null
         };
       }
 
@@ -3147,6 +3211,72 @@ echo "Salvato bpa-result-${host}.json"`;
         box.scrollTop = box.scrollHeight;
       }
 
+      /** Trova URL https:// nella risposta (es. link di download del report), preferendo chiavi che contengono "url". */
+      function findResultUrls(obj) {
+        const urls = [];
+        const walk = (node, key, depth) => {
+          node = maybeParseJsonString(node);
+          if (typeof node === 'string') {
+            if (/^https:\/\//i.test(node.trim())) urls.push({ url: node.trim(), score: /url|link|download|report|result/i.test(key) ? 0 : 1 });
+            return;
+          }
+          if (!node || typeof node !== 'object' || depth > 5) return;
+          Object.entries(node).forEach(([k, v]) => walk(v, k, depth + 1));
+        };
+        walk(obj, '', 0);
+        return urls.sort((a, b) => a.score - b.score).map((u) => u.url);
+      }
+
+      /** Scarica un JSON (eventualmente compresso GZIP) passando dal proxy CORS. */
+      async function fetchJsonMaybeGzip(url, { token, wrapUrl, signal }) {
+        const host = new URL(url).hostname;
+        const headers = host.endsWith('paloaltonetworks.com') ? { Authorization: `Bearer ${token}` } : {};
+        const res = await fetch(wrapUrl(url), { headers, signal });
+        if (!res.ok) throw new Error(`Download risultato da ${host}: HTTP ${res.status}`);
+        let bytes = new Uint8Array(await res.arrayBuffer());
+        if (bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          bytes = new Uint8Array(await new Response(gunzipStream(new Blob([bytes]).stream())).arrayBuffer());
+        }
+        return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      }
+
+      /**
+       * Estrae i controlli dalla risposta COMPLETED di bpa-result. Se i risultati
+       * non sono inline, prova a scaricarli dagli URL presenti nella risposta.
+       * In caso di fallimento salva la risposta grezza per la diagnostica.
+       */
+      async function resolveCompletedBpaResult(pollJson, ctx) {
+        let firstErr;
+        try {
+          return parsePostureApiJson(pollJson).checks;
+        } catch (e) {
+          firstErr = e;
+        }
+
+        for (const url of findResultUrls(pollJson)) {
+          try {
+            appendApiLog(`Risultati non inline: download del report da ${new URL(url).hostname}...`);
+            const remote = await fetchJsonMaybeGzip(url, ctx);
+            state.lastApiRawResponse = { bpa_result: pollJson, downloaded_report: remote };
+            return parsePostureApiJson(remote).checks;
+          } catch (e) {
+            if (e.name === 'AbortError') throw e;
+            appendApiLog(`Download/parsing fallito: ${e.message}`);
+          }
+        }
+
+        appendApiLog('Struttura risposta bpa-result: ' + describeJsonShape(pollJson));
+        downloadBlob(
+          new Blob([JSON.stringify(state.lastApiRawResponse, null, 2)], { type: 'application/json' }),
+          'bpa-result-raw-response.json'
+        );
+        appendApiLog('Risposta grezza salvata in "bpa-result-raw-response.json" per la diagnostica (nessuna credenziale; eventuali URL firmati scadono a breve).');
+        throw firstErr;
+      }
+
+      // Proxy CORS predefinito (Worker Cloudflare): le API Palo Alto non consentono chiamate dirette dal browser.
+      const DEFAULT_CORS_PROXY = 'https://strata-bpa-proxy.micheleddd.workers.dev/?url={url}';
+
       async function executeLivePostureApi() {
         if (!state.xmlContent) {
           showBanner('error', 'XML Mancante', 'Carica prima un TSF o un file running-config.xml.');
@@ -3157,7 +3287,7 @@ echo "Salvato bpa-result-${host}.json"`;
         const tsgId = document.getElementById('scm-tsg-id').value.trim();
         const reqName = document.getElementById('scm-req-name').value.trim() || 'SecOps';
         const reqEmail = document.getElementById('scm-req-email').value.trim() || 'secops@azienda.it';
-        const corsProxy = document.getElementById('scm-cors-proxy').value.trim();
+        const corsProxy = document.getElementById('scm-cors-proxy').value.trim() || DEFAULT_CORS_PROXY;
 
         if (!clientId || !clientSecret || !tsgId) {
           appendApiLog('ERRORE: Inserisci Client ID, Client Secret e TSG ID del Service Account.');
@@ -3245,7 +3375,8 @@ echo "Salvato bpa-result-${host}.json"`;
             const pollJson = await pollRes.json();
             appendApiLog(`Stato Task ${taskId}: ${pollJson.status}`);
             if (pollJson.status === 'COMPLETED') {
-              const { checks } = parsePostureApiJson(pollJson);
+              state.lastApiRawResponse = pollJson;
+              const checks = await resolveCompletedBpaResult(pollJson, { token, wrapUrl, signal: ctrl.signal });
               state.checks = checks;
               state.originLabel = `Strata Posture API Live (${taskId.slice(0, 8)})`;
               updateStepPills(5);
