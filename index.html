@@ -88,7 +88,7 @@
             <span class="text-[11px] font-extrabold uppercase tracking-widest text-pan-orange">Palo Alto Networks</span>
             <span class="text-slate-600">•</span>
             <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-pan-cyan/10 text-pan-cyan border border-pan-cyan/30">
-              Strata Posture API v1 • Guida 1261455
+              Ispezione locale · Strata Cloud Manager
             </span>
           </div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
@@ -97,16 +97,6 @@
         </div>
       </div>
 
-      <!-- Azioni Globali Rapide -->
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-quick-upload" type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-md shadow-pan-orange/20 transition-all cursor-pointer">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
-          </svg>
-          Carica TSF / XML / JSON
-        </button>
-      </div>
     </div>
 
     <!-- Barra di Navigazione Schede -->
@@ -115,7 +105,7 @@
         <svg class="w-4 h-4 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span>1. Report &amp; Best Practices</span>
+        <span>Report</span>
         <span id="nav-checks-badge" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-pan-orange/20 text-pan-orange font-bold">0</span>
       </button>
 
@@ -123,14 +113,16 @@
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
-        <span>2. Input TSF (.tgz) / XML / JSON</span>
+        <span>Ispezione locale</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-pan-cyan/10 text-pan-cyan border border-pan-cyan/30">Air-gapped</span>
       </button>
 
       <button data-tab="api" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-all cursor-pointer">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
         </svg>
-        <span>3. Strata Posture API &amp; Script (1261455)</span>
+        <span>Strata Cloud Manager</span>
+        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-pan-orange/10 text-pan-orange border border-pan-orange/30">Cloud</span>
       </button>
     </nav>
   </header>
@@ -171,7 +163,7 @@
     <!-- ==================================================================== -->
     <!-- BARRA IDENTITÀ NGFW & EXPORT MULTI-FORMATO (Sempre Visibile)         -->
     <!-- ==================================================================== -->
-    <section class="rounded-2xl bg-pan-surface border border-pan-border p-4 sm:p-5 shadow-xl print-card">
+    <section id="identity-bar" class="hidden rounded-2xl bg-pan-surface border border-pan-border p-4 sm:p-5 shadow-xl print-card">
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div class="flex items-start sm:items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-pan-card border border-pan-border flex items-center justify-center shrink-0 no-print">
@@ -188,6 +180,7 @@
               <h2 id="meta-hostname" class="text-lg sm:text-xl font-extrabold text-white print-text-dark">Nessun dispositivo caricato</h2>
               <span id="meta-model-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-orange/15 text-pan-orange border border-pan-orange/30"></span>
               <span id="meta-version-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-cyan/15 text-pan-cyan border border-pan-cyan/30"></span>
+              <span id="meta-source-chip" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold border"></span>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 print-text-muted">
               <span><strong class="text-slate-200 print-text-dark">Serial:</strong> <span id="meta-serial" class="font-mono">—</span></span>
@@ -241,27 +234,76 @@
     <!-- ==================================================================== -->
     <div id="tab-dashboard" class="tab-panel space-y-6">
 
-      <!-- Stato vuoto: nessun report caricato -->
-      <section id="dashboard-empty" class="rounded-2xl bg-pan-surface border border-pan-border p-10 sm:p-14 text-center shadow-lg no-print">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-pan-card border border-pan-border flex items-center justify-center">
-          <svg class="w-7 h-7 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h4M9 7h.01M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
-          </svg>
+      <!-- Schermata iniziale: scelta della modalità di analisi -->
+      <section id="dashboard-empty" class="space-y-6 no-print">
+        <div class="text-center max-w-2xl mx-auto pt-2">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white">Come vuoi analizzare il firewall?</h2>
+          <p class="mt-2 text-sm text-slate-400">
+            Entrambe le modalità partono dalla configurazione del firewall (Tech Support File o running-config.xml).
+            Cambiano il motore che esegue i controlli e il luogo in cui vengono elaborati i dati.
+          </p>
         </div>
-        <h3 class="mt-4 text-base sm:text-lg font-bold text-white">Nessun report caricato</h3>
-        <p class="mt-1.5 text-sm text-slate-400 max-w-xl mx-auto">
-          Carica un Tech Support File (.tgz), un running-config.xml o un report JSON, oppure esegui l'assessment tramite Strata Posture API.
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Modalità 1: Ispezione locale -->
+          <article class="rounded-2xl bg-pan-surface border border-pan-border hover:border-pan-cyan/60 p-6 shadow-xl flex flex-col transition-colors">
+            <div class="flex items-center justify-between gap-3">
+              <div class="w-11 h-11 rounded-xl bg-pan-cyan/10 border border-pan-cyan/30 flex items-center justify-center">
+                <svg class="w-6 h-6 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="11" width="16" height="10" rx="2" /><path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4" /></svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide bg-pan-cyan/10 text-pan-cyan border border-pan-cyan/30">Modalità 1 · Air-gapped</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Ispezione locale</h3>
+            <p class="mt-1 text-sm text-slate-400">45 controlli eseguiti nel browser sul running-config.xml.</p>
+            <ul class="mt-4 space-y-2 text-[13px] text-slate-300">
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>La configurazione non lascia mai il computer: nessun upload, nessuna credenziale</span></li>
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Risultato immediato, anche su TSF di diversi GB (lettura in streaming)</span></li>
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Regole ricostruite da CIS Benchmark, PAN-OS Best Practices e template IronSkillet</span></li>
+            </ul>
+            <dl class="mt-5 text-xs">
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Motore</dt><dd class="text-right font-semibold text-slate-200">Locale, 45 controlli</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Dove vengono elaborati i dati</dt><dd class="text-right font-semibold text-slate-200">Nel tuo browser</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Dettaglio</dt><dd class="text-right font-semibold text-slate-200">Per controllo</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Tempo</dt><dd class="text-right font-semibold text-slate-200">Immediato</dd></div>
+            </dl>
+            <button type="button" data-empty-action="local"
+              class="mt-6 w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-pan-cyan/90 hover:bg-pan-cyan text-slate-950 transition-colors cursor-pointer">
+              Avvia ispezione locale
+            </button>
+          </article>
+
+          <!-- Modalità 2: Strata Cloud Manager -->
+          <article class="rounded-2xl bg-pan-surface border border-pan-border hover:border-pan-orange/60 p-6 shadow-xl flex flex-col transition-colors">
+            <div class="flex items-center justify-between gap-3">
+              <div class="w-11 h-11 rounded-xl bg-pan-orange/10 border border-pan-orange/30 flex items-center justify-center">
+                <svg class="w-6 h-6 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide bg-pan-orange/10 text-pan-orange border border-pan-orange/30">Modalità 2 · Cloud</span>
+            </div>
+            <h3 class="mt-4 text-lg font-bold text-white">Query a Strata Cloud Manager</h3>
+            <p class="mt-1 text-sm text-slate-400">La configurazione viene inviata alla Posture API e analizzata da Palo Alto Networks.</p>
+            <ul class="mt-4 space-y-2 text-[13px] text-slate-300">
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Motore BPA ufficiale di Palo Alto Networks, con catalogo controlli aggiornato</span></li>
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Esito per singolo oggetto: regole, profili, zone, con le eccezioni impostate in SCM</span></li>
+              <li class="flex items-start gap-2"><svg class="w-4 h-4 mt-0.5 shrink-0 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg><span>Richiede un tenant Strata Cloud Manager e un Service Account</span></li>
+            </ul>
+            <dl class="mt-5 text-xs">
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Motore</dt><dd class="text-right font-semibold text-slate-200">Ufficiale Palo Alto Networks</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Dove vengono elaborati i dati</dt><dd class="text-right font-semibold text-slate-200">Cloud Palo Alto Networks</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Dettaglio</dt><dd class="text-right font-semibold text-slate-200">Per controllo e per oggetto</dd></div>
+              <div class="flex justify-between gap-3 py-1.5 border-t border-pan-border/60"><dt class="text-slate-400">Tempo</dt><dd class="text-right font-semibold text-slate-200">Alcuni minuti</dd></div>
+            </dl>
+            <button type="button" data-empty-action="api"
+              class="mt-6 w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-pan-orange hover:bg-pan-orangeDark text-white transition-colors cursor-pointer">
+              Configura la query a SCM
+            </button>
+          </article>
+        </div>
+
+        <p class="text-center text-xs text-slate-500">
+          Hai già un report? Importa un file <code class="text-slate-300">.json</code> (risultato della Posture API o export di questa pagina) dalla scheda
+          <button type="button" data-empty-action="import" class="text-pan-orange hover:underline cursor-pointer">Strata Cloud Manager</button>.
         </p>
-        <div class="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" data-empty-action="upload"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-md shadow-pan-orange/20 transition-colors cursor-pointer">
-            Carica file
-          </button>
-          <button type="button" data-empty-action="api"
-            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-pan-card hover:bg-slate-800 text-slate-100 border border-pan-border transition-colors cursor-pointer">
-            Usa Strata Posture API
-          </button>
-        </div>
       </section>
 
       <div id="dashboard-content" class="hidden space-y-6">
@@ -413,6 +455,67 @@
     <!-- TAB 2: INPUT TSF (.TGZ / .TAR.GZ / .TAR), .XML, .JSON                -->
     <!-- ==================================================================== -->
     <div id="tab-ingest" class="tab-panel hidden space-y-6 no-print">
+      <!-- Introduzione Modalità 1: Ispezione locale -->
+      <section class="rounded-2xl bg-pan-surface border border-pan-border p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+          <div class="max-w-2xl">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide bg-pan-cyan/10 text-pan-cyan border border-pan-cyan/30">Modalità 1 · Air-gapped</span>
+            <h2 class="mt-3 text-lg sm:text-xl font-bold text-white">Ispezione locale della configurazione</h2>
+            <p class="mt-1.5 text-sm text-slate-400">
+              Il motore locale esegue 45 controlli direttamente nel browser, leggendo il <code class="text-pan-cyan">running-config.xml</code> con DOMParser.
+              Nessun dato viene inviato a server esterni.
+            </p>
+          </div>
+          <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] lg:w-[460px] shrink-0">
+            <li class="rounded-xl bg-pan-bg border border-pan-border px-3 py-2.5">
+              <span class="block text-[10px] font-bold text-pan-cyan">PASSO 1</span>
+              <span class="block font-semibold text-white">Carica TSF o XML</span>
+              <span class="block text-slate-400">.tgz, .tar, .xml, .xml.gz</span>
+            </li>
+            <li class="rounded-xl bg-pan-bg border border-pan-border px-3 py-2.5">
+              <span class="block text-[10px] font-bold text-pan-cyan">PASSO 2</span>
+              <span class="block font-semibold text-white">Estrazione locale</span>
+              <span class="block text-slate-400">Streaming e parsing nel browser</span>
+            </li>
+            <li class="rounded-xl bg-pan-bg border border-pan-border px-3 py-2.5">
+              <span class="block text-[10px] font-bold text-pan-cyan">PASSO 3</span>
+              <span class="block font-semibold text-white">Report</span>
+              <span class="block text-slate-400">45 controlli in 5 aree</span>
+            </li>
+          </ol>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-pan-border">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Da dove provengono i controlli</h3>
+          <p class="mt-1 text-xs text-slate-400 max-w-3xl">
+            I controlli non provengono dal backend di Strata Cloud Manager: sono stati ricostruiti in JavaScript a partire dalla documentazione
+            pubblica di Palo Alto Networks e dagli standard di hardening per PAN-OS.
+          </p>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5">
+              <p class="text-[13px] font-bold text-white">CIS Palo Alto Firewall Benchmark (10 / 11)</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">Management plane (niente HTTP/Telnet, Permitted IP), password di almeno 12 caratteri, idle timeout di massimo 10 minuti, SNMPv3, NTP ridondato, logging delle regole intrazone-default e interzone-default, profili crittografici IKE/IPsec.</p>
+            </div>
+            <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5">
+              <p class="text-[13px] font-bold text-white">PAN-OS Best Practices &amp; Day 1 (TechDocs)</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">Adozione di App-ID e Content-ID: niente application = any, service = application-default, log a fine sessione, DNS Sinkhole sull&apos;Anti-Spyware, blocco delle categorie URL ad alto rischio e di Credential Phishing, inoltro di tutti i tipi di file a WildFire.</p>
+            </div>
+            <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5">
+              <p class="text-[13px] font-bold text-white">IronSkillet / Panhandler (GitHub)</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">Template XML open source di Palo Alto Networks per la configurazione day-one hardened, usati per mappare i percorsi dell&apos;albero PAN-OS: <code class="text-pan-cyan">rulebase/security/rules</code>, <code class="text-pan-cyan">profiles/spyware</code>, <code class="text-pan-cyan">zone-protection-profile</code>, <code class="text-pan-cyan">device-telemetry</code>.</p>
+            </div>
+            <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5">
+              <p class="text-[13px] font-bold text-white">Tassonomia BPA / AIOps</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-400">Le 5 macro-aree del report (Policies, Objects, Network, Device &amp; Management, Telemetry &amp; HA) ricalcano la struttura storica dei report Best Practice Assessment di Palo Alto Networks.</p>
+            </div>
+          </div>
+          <p class="mt-4 flex items-start gap-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2.5">
+            <svg class="w-4 h-4 mt-0.5 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>
+            <span>Il motore locale è indipendente dal motore ufficiale di Strata Cloud Manager e i risultati possono differire. Per un assessment ufficiale usa la query a Strata Cloud Manager.</span>
+          </p>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Dropzone Interattiva -->
         <div class="lg:col-span-7 rounded-2xl bg-pan-surface border border-pan-border p-6 shadow-xl">
@@ -420,10 +523,10 @@
             <svg class="w-5 h-5 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            Analisi Locale Air-Gapped del Tech Support File (TSF)
+            Carica la configurazione da ispezionare
           </h3>
           <p class="text-xs text-slate-400 mt-1">
-            Decompressione nativa GZIP (<code class="text-pan-cyan">DecompressionStream</code>) e decodifica blocchi TAR USTAR/POSIX/LongLink direttamente nella RAM del tuo browser. Nessun dato sensibile viene inviato a server terzi.
+            Il file viene letto e analizzato nel browser: al termine si apre il report.
           </p>
 
           <div id="dropzone-box"
@@ -437,7 +540,7 @@
               Trascina qui il Tech Support File NGFW (<span class="text-pan-orange">.tgz</span> / <span class="text-pan-orange">.tar.gz</span>)
             </p>
             <p class="mt-1 text-xs text-slate-400">
-              oppure file <code class="text-slate-200">running-config.xml</code>, <code class="text-slate-200">.xml.gz</code> o <code class="text-slate-200">bpa-result.json</code> (dalle Posture API)
+              oppure <code class="text-slate-200">running-config.xml</code> / <code class="text-slate-200">.xml.gz</code>
             </p>
             <div class="mt-5 flex flex-wrap justify-center gap-3">
               <span class="px-4 py-2 rounded-xl text-xs font-bold bg-pan-orange text-white shadow-md">
@@ -457,8 +560,8 @@
               <p class="text-slate-400 mt-1">Supporta <code class="text-pan-cyan">running-config.xml</code> esportato da Device &gt; Setup &gt; Operations.</p>
             </div>
             <div class="p-3 rounded-xl bg-pan-card/70 border border-pan-border">
-              <p class="font-bold text-white">3. JSON Posture API</p>
-              <p class="text-slate-400 mt-1">Importa l'output <code class="text-pan-cyan">bpa-result.json</code> restituito da Strata Cloud Manager.</p>
+              <p class="font-bold text-white">3. File di grandi dimensioni</p>
+              <p class="text-slate-400 mt-1">I TSF vengono letti in streaming: anche archivi di diversi GB non vengono caricati interamente in memoria.</p>
             </div>
           </div>
         </div>
@@ -504,7 +607,7 @@
           <div class="mt-4 pt-3 border-t border-pan-border flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-400">100% Client-Side • Zero Upload Esterno Automatico</span>
             <button id="btn-goto-api" type="button" class="text-xs font-semibold text-pan-orange hover:underline cursor-pointer">
-              Invia a Strata Posture API &rarr;
+              Analizza con Strata Cloud Manager &rarr;
             </button>
           </div>
         </div>
@@ -516,19 +619,17 @@
     <!-- ==================================================================== -->
     <div id="tab-api" class="tab-panel hidden space-y-6 no-print">
 
-      <!-- Spiegazione Architetturale Step 1-8 LIVEcommunity 1261455 -->
-      <div class="rounded-2xl bg-gradient-to-r from-pan-card to-pan-surface border border-pan-border p-5">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-pan-cyan">Workflow Ufficiale LIVEcommunity 1261455</span>
-            <h3 class="text-base sm:text-lg font-bold text-white mt-0.5">
-              Integrazione Strata Cloud Manager Posture API (<code class="text-pan-orange text-sm">/posture/checks/v1/reports</code>)
-            </h3>
-            <p class="text-xs text-slate-300 mt-1 max-w-3xl">
-              Usa il client REST live qui sotto (con proxy CORS opzionale per GitHub Pages) oppure copia gli script <strong>PowerShell / Python / cURL</strong> già precompilati con i metadati <code class="text-pan-cyan">family</code>, <code class="text-pan-cyan">model</code>, <code class="text-pan-cyan">serial</code> e <code class="text-pan-cyan">version</code> estratti dal tuo TSF, quindi trascina il file <code class="text-pan-orange">bpa-result.json</code> nella pagina.
+      <!-- Introduzione Modalità 2: Strata Cloud Manager -->
+      <section class="rounded-2xl bg-pan-surface border border-pan-border p-5 sm:p-6 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
+          <div class="max-w-2xl">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide bg-pan-orange/10 text-pan-orange border border-pan-orange/30">Modalità 2 · Cloud</span>
+            <h2 class="mt-3 text-lg sm:text-xl font-bold text-white">Query a Strata Cloud Manager (Posture API)</h2>
+            <p class="mt-1.5 text-sm text-slate-400">
+              La configurazione viene compressa e inviata alla Posture API di Strata Cloud Manager, che la analizza con il motore BPA ufficiale
+              di Palo Alto Networks e restituisce l&apos;esito per ogni controllo e per ogni oggetto.
             </p>
           </div>
-          <!-- Stepper Visuale 4 Fasi -->
           <div class="grid grid-cols-4 gap-2 shrink-0 text-center text-[11px]">
             <div id="step-pill-1" class="px-2.5 py-2 rounded-xl bg-pan-bg border border-pan-border text-slate-400">
               <div class="font-bold text-white">1. OAuth2</div>
@@ -548,14 +649,46 @@
             </div>
           </div>
         </div>
-      </div>
+        <div class="mt-5 pt-5 border-t border-pan-border grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5 ">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Requisiti</p>
+            <p class="mt-1 text-slate-300 leading-relaxed">Tenant Strata Cloud Manager e Service Account con un ruolo abilitato alla Posture API (Client ID, Client Secret, TSG ID).</p>
+          </div>
+          <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5 ">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Percorso dei dati</p>
+            <p class="mt-1 text-slate-300 leading-relaxed">Browser &rarr; proxy CORS (Worker Cloudflare) &rarr; Strata Cloud Manager &rarr; storage cloud Palo Alto per upload e report.</p>
+          </div>
+          <div class="rounded-xl bg-pan-card/70 border border-pan-border p-3.5 !bg-amber-500/10 !border-amber-500/25">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Privacy</p>
+            <p class="mt-1 text-slate-300 leading-relaxed">La configurazione lascia il computer ed è elaborata nel cloud Palo Alto Networks. Se non è consentito, usa l&apos;ispezione locale.</p>
+          </div>
+        </div>
+      </section>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Form Credenziali Service Account & Metadati TSF -->
         <div class="lg:col-span-5 rounded-2xl bg-pan-surface border border-pan-border p-5 space-y-4 shadow-xl">
-          <h4 class="text-sm font-bold text-white border-b border-pan-border pb-2.5">
-            Parametri Service Account &amp; Device Metadata
-          </h4>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-pan-orange">Opzione A</p>
+            <h3 class="text-sm font-bold text-white">Esegui l&apos;assessment dal browser</h3>
+          </div>
+
+          <!-- Passo 1: configurazione da inviare -->
+          <div id="scm-config-card" class="rounded-xl bg-pan-bg border border-pan-border p-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Passo 1 · Configurazione da inviare</p>
+                <p id="scm-config-status" class="mt-1 text-sm font-semibold text-slate-200 break-all">Nessuna configurazione caricata</p>
+                <p id="scm-config-detail" class="mt-0.5 text-[11px] text-slate-400">Carica un TSF o un running-config.xml da inviare a Strata Cloud Manager.</p>
+              </div>
+              <button type="button" data-scm-action="load"
+                class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-100 border border-pan-border transition-colors cursor-pointer">
+                Carica TSF / XML
+              </button>
+            </div>
+          </div>
+
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-pan-border pb-2">Passo 2 · Service Account e metadati</p>
 
           <div class="space-y-3 text-xs">
             <div>
@@ -650,9 +783,10 @@
           <div>
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pan-border pb-3">
               <div>
-                <h4 class="text-sm font-bold text-white">Generatore Script Pronti all'Uso (Zero CORS su GitHub Pages)</h4>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-pan-orange">Opzione B</p>
+                <h3 class="text-sm font-bold text-white">Esegui con uno script e importa il risultato</h3>
                 <p class="text-xs text-slate-400 mt-0.5">
-                  Script fedeli agli Step 1–8 dell'articolo 1261455, aggiornati in tempo reale con i dati del tuo firewall.
+                  Utile se il browser non può raggiungere le API: lo script è precompilato con i dati del firewall caricato.
                 </p>
               </div>
               <div class="flex items-center gap-1.5 bg-pan-bg p-1 rounded-xl border border-pan-border">
@@ -670,7 +804,7 @@
 
             <div class="mt-3 flex items-center justify-between">
               <span class="text-xs text-slate-400">
-                1. Clicca <strong>"Scarica running-config.xml"</strong> in alto &bull; 2. Esegui lo script &bull; 3. Trascina <code class="text-pan-cyan">bpa-result.json</code> qui!
+                1. Scarica il running-config.xml &bull; 2. Esegui lo script &bull; 3. Importa il JSON prodotto
               </span>
               <button id="btn-copy-script" type="button"
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-pan-cyan border border-pan-border transition-colors cursor-pointer">
@@ -679,6 +813,17 @@
                   <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
                 </svg>
                 <span id="copy-script-label">Copia Script</span>
+              </button>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" data-scm-action="download-xml"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-200 border border-pan-border transition-colors cursor-pointer">
+                Scarica running-config.xml
+              </button>
+              <button type="button" data-scm-action="import"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-pan-orange/15 hover:bg-pan-orange/25 text-orange-200 border border-pan-orange/40 transition-colors cursor-pointer">
+                Importa risultato JSON
               </button>
             </div>
 
@@ -719,6 +864,8 @@
         expandedIds: new Set(),
         objectView: {},
         showAllObjects: new Set(),
+        source: null, // 'local' | 'scm'
+        pendingMode: 'local',
         filters: {
           search: '',
           category: 'ALL',
@@ -2667,7 +2814,24 @@ echo "Salvato bpa-result-${host}.json"`;
         const dash = (v) => (v ? String(v) : '—');
         const hasData = state.checks.length > 0 || !!state.xmlContent;
 
+        document.getElementById('identity-bar').classList.toggle('hidden', !hasData);
         document.getElementById('meta-hostname').textContent = m.hostname || (hasData ? 'Dispositivo senza hostname' : 'Nessun dispositivo caricato');
+        const sourceChip = document.getElementById('meta-source-chip');
+        const SOURCE_UI = {
+          local: { label: 'Ispezione locale', cls: 'bg-pan-cyan/10 text-pan-cyan border-pan-cyan/35' },
+          scm: { label: 'Strata Cloud Manager', cls: 'bg-pan-orange/10 text-pan-orange border-pan-orange/35' }
+        };
+        const src = state.checks.length ? SOURCE_UI[state.source] : null;
+        sourceChip.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold border ' + (src ? src.cls : 'hidden');
+        sourceChip.textContent = src ? src.label : '';
+
+        // Riquadro "Configurazione da inviare" (modalità SCM)
+        document.getElementById('scm-config-status').textContent = state.xmlContent ? state.fileName || 'Configurazione caricata' : 'Nessuna configurazione caricata';
+        document.getElementById('scm-config-detail').textContent = state.xmlContent
+          ? [m.hostname, m.model, m.version ? 'PAN-OS ' + m.version : '', 'XML ' + formatBytes(state.xmlContent.length)].filter(Boolean).join(' · ')
+          : 'Carica un TSF o un running-config.xml da inviare a Strata Cloud Manager.';
+        document.getElementById('scm-config-card').className =
+          'rounded-xl bg-pan-bg border p-3.5 ' + (state.xmlContent ? 'border-emerald-500/40' : 'border-pan-border');
         const modelBadge = document.getElementById('meta-model-badge');
         modelBadge.textContent = m.model ? `${m.model}${m.family ? ` (Family ${m.family})` : ''}` : '';
         modelBadge.classList.toggle('hidden', !m.model);
@@ -3006,7 +3170,14 @@ echo "Salvato bpa-result-${host}.json"`;
       // ======================================================================
       // 8. GESTIONE CARICAMENTO FILE (.TGZ, .TAR.GZ, .TAR, .XML, .JSON)
       // ======================================================================
-      async function handleIncomingFile(file) {
+      /**
+       * Gestisce un file caricato.
+       * mode = 'local' → estrae la configurazione e la analizza con il motore locale (air-gapped);
+       * mode = 'scm'   → estrae la configurazione e la prepara per l'invio a Strata Cloud Manager,
+       *                  senza eseguire l'analisi locale.
+       * I file .json sono sempre risultati (Posture API o export di questa pagina).
+       */
+      async function handleIncomingFile(file, mode = 'local') {
         if (!file) return;
         const lower = file.name.toLowerCase();
         showBanner('loading', 'Elaborazione file in corso...', `Lettura di "${file.name}" (${formatBytes(file.size)}) nella memoria del browser...`);
@@ -3018,12 +3189,14 @@ echo "Salvato bpa-result-${host}.json"`;
             const parsed = JSON.parse(await file.text());
             const { checks, deviceInfo } = parsePostureApiJson(parsed);
             if (!checks.length) throw new Error('Nessun controllo trovato nel file JSON.');
+            const isOwnExport = parsed && parsed.format === 'strata-bpa-studio';
             setChecks(checks);
+            state.source = isOwnExport && parsed.source === 'local' ? 'local' : 'scm';
             state.xmlContent = '';
-            state.xmlSourcePath = file.name;
-            state.tarEntriesCount = checks.length;
+            state.xmlSourcePath = '';
+            state.tarEntriesCount = 0;
             state.fileName = file.name;
-            state.originLabel = 'Strata Posture API (JSON Import)';
+            state.originLabel = isOwnExport && parsed.origin ? parsed.origin : 'Strata Cloud Manager (JSON importato)';
             if (deviceInfo) {
               state.deviceMeta = {
                 hostname: deviceInfo.hostname || state.deviceMeta.hostname,
@@ -3035,7 +3208,7 @@ echo "Salvato bpa-result-${host}.json"`;
             }
             renderAll();
             switchTab('dashboard');
-            showBanner('success', 'Report Posture API Importato', `Caricati ${checks.length} risultati da "${file.name}".`);
+            showBanner('success', 'Report importato', `Caricati ${checks.length} controlli da "${file.name}".`);
             return;
           }
 
@@ -3067,54 +3240,66 @@ echo "Salvato bpa-result-${host}.json"`;
           // Verifica se il contenuto (decompresso) è direttamente XML
           await queue.ensure(300);
           const head = new TextDecoder('utf-8', { fatal: false }).decode(queue.peek(300)).trimStart();
+          let cfg;
           if (head.startsWith('<?xml') || head.startsWith('<config') || lower.endsWith('.xml') || lower.endsWith('.xml.gz')) {
             phase = 'Lettura XML';
             const xmlStr = await queue.readAllText();
-            const meta = parseDeviceMetadata(xmlStr, '');
-            const checks = evaluatePanOs45Checks(xmlStr);
+            cfg = {
+              kind: 'XML',
+              xml: xmlStr,
+              path: file.name,
+              entries: 1,
+              meta: parseDeviceMetadata(xmlStr, ''),
+              summary: `Letto "${file.name}".`
+            };
+          } else {
+            // Altrimenti decodifica archivio TAR del Tech Support File (TSF)
+            if (!isGzip) phase = 'Ispezione archivio TAR';
+            showBanner('loading', 'Ispezione Archivio TAR TSF...', 'Ricerca di running-config.xml e metadati show system info...');
+            const tarRes = await extractPanTsfFromTarStream(queue);
+            if (!tarRes.xmlContent) {
+              throw new Error(
+                `Archivio TAR letto (${tarRes.totalFiles} file), ma non è stato trovato running-config.xml in saved-configs/. Verifica che sia un TSF NGFW completo.`
+              );
+            }
+            cfg = {
+              kind: 'TSF',
+              xml: tarRes.xmlContent,
+              path: tarRes.xmlPath,
+              entries: tarRes.totalFiles,
+              meta: parseDeviceMetadata(tarRes.xmlContent, tarRes.systemInfoText),
+              summary: `Ispezionati ${tarRes.totalFiles} file nel TSF, estratto "${tarRes.xmlPath}".`
+            };
+          }
 
-            state.xmlContent = xmlStr;
-            state.xmlSourcePath = file.name;
-            state.tarEntriesCount = 1;
-            state.fileName = file.name;
-            state.originLabel = 'Motore BPA Locale (Config XML)';
-            state.deviceMeta = meta;
-            setChecks(checks);
+          state.xmlContent = cfg.xml;
+          state.xmlSourcePath = cfg.path;
+          state.tarEntriesCount = cfg.entries;
+          state.fileName = file.name;
+          state.deviceMeta = cfg.meta;
+          const host = cfg.meta.hostname || 'dispositivo senza hostname';
 
+          if (mode === 'scm') {
+            // La configurazione è pronta per l'invio: il report precedente non è più pertinente
+            setChecks([]);
+            state.source = null;
+            state.originLabel = '';
             renderAll();
-            switchTab('dashboard');
-            showBanner('success', 'Configurazione XML Analizzata', `Valutati ${checks.length} controlli PAN-OS per l'host ${meta.hostname}.`);
+            showBanner(
+              'success',
+              'Configurazione pronta per Strata Cloud Manager',
+              `${cfg.summary} Host ${host}. Inserisci le credenziali del Service Account e avvia l'assessment.`
+            );
             return;
           }
 
-          // Altrimenti decodifica archivio TAR del Tech Support File (TSF)
-          if (!isGzip) phase = 'Ispezione archivio TAR';
-          showBanner('loading', 'Ispezione Archivio TAR TSF...', 'Ricerca di running-config.xml e metadati show system info...');
-          const tarRes = await extractPanTsfFromTarStream(queue);
-          if (!tarRes.xmlContent) {
-            throw new Error(
-              `Archivio TAR letto (${tarRes.totalFiles} file), ma non è stato trovato running-config.xml in saved-configs/. Verifica che sia un TSF NGFW completo.`
-            );
-          }
-
-          const meta = parseDeviceMetadata(tarRes.xmlContent, tarRes.systemInfoText);
-          const checks = evaluatePanOs45Checks(tarRes.xmlContent);
-
-          state.xmlContent = tarRes.xmlContent;
-          state.xmlSourcePath = tarRes.xmlPath;
-          state.tarEntriesCount = tarRes.totalFiles;
-          state.fileName = file.name;
-          state.originLabel = 'Motore BPA Locale (TSF Estratto)';
-          state.deviceMeta = meta;
+          const checks = evaluatePanOs45Checks(cfg.xml);
           setChecks(checks);
-
+          state.source = 'local';
+          state.originLabel = cfg.kind === 'TSF' ? 'Ispezione locale (TSF)' : 'Ispezione locale (XML)';
           renderAll();
           switchTab('dashboard');
-          showBanner(
-            'success',
-            'Tech Support File (TSF) Analizzato con Successo',
-            `Ispezionati ${tarRes.totalFiles} file nel TSF, estratto "${tarRes.xmlPath}" per ${meta.hostname} (${meta.model}, PAN-OS ${meta.version}).`
-          );
+          showBanner('success', 'Ispezione locale completata', `${cfg.summary} Valutati ${checks.length} controlli per ${host}.`);
         } catch (err) {
           if (queue) queue.cancel();
           const msg =
@@ -3216,7 +3401,7 @@ echo "Salvato bpa-result-${host}.json"`;
 
       async function executeLivePostureApi() {
         if (!state.xmlContent) {
-          showBanner('error', 'XML Mancante', 'Carica prima un TSF o un file running-config.xml.');
+          showBanner('error', 'Configurazione mancante', 'Carica prima un TSF o un running-config.xml nel riquadro "Configurazione da inviare".');
           return;
         }
         const clientId = document.getElementById('scm-client-id').value.trim();
@@ -3315,7 +3500,8 @@ echo "Salvato bpa-result-${host}.json"`;
               state.lastApiRawResponse = pollJson;
               const checks = await resolveCompletedBpaResult(pollJson, { token, wrapUrl, signal: ctrl.signal });
               setChecks(checks);
-              state.originLabel = `Strata Posture API Live (${taskId.slice(0, 8)})`;
+              state.source = 'scm';
+              state.originLabel = `Strata Cloud Manager · Posture API (task ${taskId.slice(0, 8)})`;
               updateStepPills(5);
               renderAll();
               switchTab('dashboard');
@@ -3382,6 +3568,7 @@ echo "Salvato bpa-result-${host}.json"`;
           format: 'strata-bpa-studio',
           version: 2,
           generated_at: new Date().toISOString(),
+          source: state.source,
           origin: state.originLabel,
           source_file: state.fileName,
           device_info: state.deviceMeta,
@@ -3433,10 +3620,14 @@ echo "Salvato bpa-result-${host}.json"`;
 
         // File Picker & Drag-and-Drop su tutta la finestra e sulla dropzone
         const fileInput = document.getElementById('global-file-input');
-        document.getElementById('btn-quick-upload').addEventListener('click', () => fileInput.click());
-        document.getElementById('dropzone-box').addEventListener('click', () => fileInput.click());
+        const openFilePicker = (mode, accept) => {
+          state.pendingMode = mode;
+          fileInput.accept = accept || '.tgz,.gz,.tar,.xml,.json';
+          fileInput.click();
+        };
+        document.getElementById('dropzone-box').addEventListener('click', () => openFilePicker('local', '.tgz,.gz,.tar,.xml'));
         fileInput.addEventListener('change', (e) => {
-          if (e.target.files && e.target.files[0]) handleIncomingFile(e.target.files[0]);
+          if (e.target.files && e.target.files[0]) handleIncomingFile(e.target.files[0], state.pendingMode);
           fileInput.value = '';
         });
 
@@ -3455,7 +3646,7 @@ echo "Salvato bpa-result-${host}.json"`;
         });
         window.addEventListener('drop', (e) => {
           if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-            handleIncomingFile(e.dataTransfer.files[0]);
+            handleIncomingFile(e.dataTransfer.files[0], state.activeTab === 'api' ? 'scm' : 'local');
           }
         });
 
@@ -3527,8 +3718,22 @@ echo "Salvato bpa-result-${host}.json"`;
         // Azioni stato vuoto
         document.querySelectorAll('[data-empty-action]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (btn.getAttribute('data-empty-action') === 'upload') fileInput.click();
-            else switchTab('api');
+            const action = btn.getAttribute('data-empty-action');
+            if (action === 'local') switchTab('ingest');
+            else if (action === 'import') {
+              switchTab('api');
+              openFilePicker('scm', '.json');
+            } else switchTab('api');
+          });
+        });
+
+        // Azioni modalità Strata Cloud Manager
+        document.querySelectorAll('[data-scm-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-scm-action');
+            if (action === 'load') openFilePicker('scm', '.tgz,.gz,.tar,.xml');
+            else if (action === 'import') openFilePicker('scm', '.json');
+            else if (action === 'download-xml') document.getElementById('btn-download-xml').click();
           });
         });
 
