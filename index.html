@@ -99,14 +99,6 @@
 
       <!-- Azioni Globali Rapide -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-load-demo" type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-pan-card hover:bg-slate-800 text-slate-100 border border-pan-border transition-all cursor-pointer">
-          <svg class="w-3.5 h-3.5 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-          Carica Demo PA-450 (PAN-OS 11.2.3)
-        </button>
-
         <button id="btn-quick-upload" type="button"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-md shadow-pan-orange/20 transition-all cursor-pointer">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -124,7 +116,7 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         <span>1. Report &amp; Best Practices</span>
-        <span id="nav-checks-badge" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-pan-orange/20 text-pan-orange font-bold">45</span>
+        <span id="nav-checks-badge" class="ml-1 px-2 py-0.5 text-[11px] rounded-full bg-pan-orange/20 text-pan-orange font-bold">0</span>
       </button>
 
       <button data-tab="ingest" class="nav-tab flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition-all cursor-pointer">
@@ -193,18 +185,14 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h2 id="meta-hostname" class="text-lg sm:text-xl font-extrabold text-white print-text-dark">PA450-HQ-EDGE-01</h2>
-              <span id="meta-model-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-orange/15 text-pan-orange border border-pan-orange/30">
-                PA-450 (Family 400)
-              </span>
-              <span id="meta-version-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-cyan/15 text-pan-cyan border border-pan-cyan/30">
-                PAN-OS 11.2.3
-              </span>
+              <h2 id="meta-hostname" class="text-lg sm:text-xl font-extrabold text-white print-text-dark">Nessun dispositivo caricato</h2>
+              <span id="meta-model-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-orange/15 text-pan-orange border border-pan-orange/30"></span>
+              <span id="meta-version-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pan-cyan/15 text-pan-cyan border border-pan-cyan/30"></span>
             </div>
             <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 print-text-muted">
-              <span><strong class="text-slate-200 print-text-dark">Serial:</strong> <span id="meta-serial" class="font-mono">021201089451</span></span>
-              <span><strong class="text-slate-200 print-text-dark">Motore:</strong> <span id="meta-origin">Analisi Locale PAN-OS (Demo PA-450)</span></span>
-              <span><strong class="text-slate-200 print-text-dark">Sorgente:</strong> <span id="meta-filename" class="font-mono">tsf_PA450-HQ-EDGE-01.tgz</span></span>
+              <span><strong class="text-slate-200 print-text-dark">Serial:</strong> <span id="meta-serial" class="font-mono">—</span></span>
+              <span><strong class="text-slate-200 print-text-dark">Motore:</strong> <span id="meta-origin">—</span></span>
+              <span><strong class="text-slate-200 print-text-dark">Sorgente:</strong> <span id="meta-filename" class="font-mono">—</span></span>
             </div>
           </div>
         </div>
@@ -252,6 +240,31 @@
     <!-- TAB 1: EXECUTIVE DASHBOARD & 45 BEST PRACTICES                       -->
     <!-- ==================================================================== -->
     <div id="tab-dashboard" class="tab-panel space-y-6">
+
+      <!-- Stato vuoto: nessun report caricato -->
+      <section id="dashboard-empty" class="rounded-2xl bg-pan-surface border border-pan-border p-10 sm:p-14 text-center shadow-lg no-print">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-pan-card border border-pan-border flex items-center justify-center">
+          <svg class="w-7 h-7 text-pan-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h4M9 7h.01M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z" />
+          </svg>
+        </div>
+        <h3 class="mt-4 text-base sm:text-lg font-bold text-white">Nessun report caricato</h3>
+        <p class="mt-1.5 text-sm text-slate-400 max-w-xl mx-auto">
+          Carica un Tech Support File (.tgz), un running-config.xml o un report JSON, oppure esegui l'assessment tramite Strata Posture API.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" data-empty-action="upload"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-pan-orange hover:bg-pan-orangeDark text-white shadow-md shadow-pan-orange/20 transition-colors cursor-pointer">
+            Carica file
+          </button>
+          <button type="button" data-empty-action="api"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-pan-card hover:bg-slate-800 text-slate-100 border border-pan-border transition-colors cursor-pointer">
+            Usa Strata Posture API
+          </button>
+        </div>
+      </section>
+
+      <div id="dashboard-content" class="hidden space-y-6">
 
       <!-- Griglia KPI + Gauge Circolare + Barre Categorie -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -305,7 +318,7 @@
           <div class="mt-4 pt-3 border-t border-pan-border/80">
             <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
               <span class="font-semibold">Gap Aperti per Severità (FAIL + WARN)</span>
-              <span id="kpi-total-checks" class="font-mono">45 check</span>
+              <span id="kpi-total-checks" class="font-mono">0 check</span>
             </div>
             <div id="severity-pills-row" class="grid grid-cols-4 gap-2 text-center"></div>
           </div>
@@ -384,7 +397,7 @@
         </div>
 
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span id="filtered-counter-text">Visualizzati 45 controlli su 45</span>
+          <span id="filtered-counter-text"></span>
           <button id="btn-reset-filters" type="button" class="text-pan-cyan hover:underline cursor-pointer">
             Reimposta filtri di ricerca
           </button>
@@ -392,7 +405,8 @@
       </section>
 
       <!-- Elenco Schede Espandibili delle Best Practices -->
-      <section id="checks-list-container" class="space-y-3"></section>
+      <section id="checks-list-container" class="space-y-6"></section>
+      </div>
     </div>
 
     <!-- ==================================================================== -->
@@ -465,7 +479,7 @@
             <dl class="mt-4 space-y-2.5 text-xs">
               <div class="flex justify-between py-2 border-b border-pan-border/70">
                 <dt class="text-slate-400">Percorso XML individuato:</dt>
-                <dd id="inspect-xml-path" class="font-mono text-pan-cyan text-right break-all max-w-[240px]">opt/pancfg/mgmt/saved-configs/running-config.xml</dd>
+                <dd id="inspect-xml-path" class="font-mono text-pan-cyan text-right break-all max-w-[240px]">—</dd>
               </div>
               <div class="flex justify-between py-2 border-b border-pan-border/70">
                 <dt class="text-slate-400">Dimensione XML estratto:</dt>
@@ -473,11 +487,11 @@
               </div>
               <div class="flex justify-between py-2 border-b border-pan-border/70">
                 <dt class="text-slate-400">File totali ispezionati nel TAR:</dt>
-                <dd id="inspect-tar-count" class="font-mono text-slate-200">64 voci</dd>
+                <dd id="inspect-tar-count" class="font-mono text-slate-200">—</dd>
               </div>
               <div class="flex justify-between py-2 border-b border-pan-border/70">
                 <dt class="text-slate-400">Modello / Famiglia / Seriale:</dt>
-                <dd id="inspect-hw-summary" class="font-mono text-slate-200">PA-450 / 400 / 021201089451</dd>
+                <dd id="inspect-hw-summary" class="font-mono text-slate-200">—</dd>
               </div>
             </dl>
 
@@ -567,12 +581,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-slate-300 font-semibold mb-1" for="scm-req-name">Requester Name</label>
-                <input id="scm-req-name" type="text" value="SecOps Architect"
+                <input id="scm-req-name" type="text" placeholder="Nome richiedente"
                   class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white text-xs focus:outline-none focus:border-pan-cyan" />
               </div>
               <div>
                 <label class="block text-slate-300 font-semibold mb-1" for="scm-req-email">Requester Email</label>
-                <input id="scm-req-email" type="email" value="secops@azienda.it"
+                <input id="scm-req-email" type="email" placeholder="email@azienda.it"
                   class="w-full px-3 py-2 rounded-xl bg-pan-bg border border-pan-border text-white text-xs focus:outline-none focus:border-pan-cyan" />
               </div>
             </div>
@@ -690,343 +704,21 @@
       'use strict';
 
       // ======================================================================
-      // 1. CONFIGURAZIONE DEMO REALISTICA PA-450 (PAN-OS 11.2.3)
-      // ======================================================================
-      const DEMO_SYSTEM_INFO = [
-        'hostname: PA450-HQ-EDGE-01',
-        'ip-address: 10.250.1.10',
-        'model: PA-450',
-        'family: 400',
-        'serial: 021201089451',
-        'sw-version: 11.2.3'
-      ].join('\n');
-
-      const DEMO_RUNNING_CONFIG_XML = `<?xml version="1.0"?>
-<config version="11.2.0" urldb="paloaltonetworks" detail-version="11.2.3">
-  <mgt-config>
-    <password-complexity>
-      <enabled>yes</enabled>
-      <minimum-length>10</minimum-length>
-      <minimum-uppercase-letters>1</minimum-uppercase-letters>
-      <minimum-lowercase-letters>1</minimum-lowercase-letters>
-      <minimum-numeric-letters>1</minimum-numeric-letters>
-      <minimum-special-characters>0</minimum-special-characters>
-      <password-history-count>4</password-history-count>
-    </password-complexity>
-    <users>
-      <entry name="admin"><permissions><role-based><superuser>yes</superuser></role-based></permissions></entry>
-    </users>
-  </mgt-config>
-  <devices>
-    <entry name="localhost.localdomain">
-      <deviceconfig>
-        <system>
-          <hostname>PA450-HQ-EDGE-01</hostname>
-          <ip-address>10.250.1.10</ip-address>
-          <service>
-            <disable-telnet>yes</disable-telnet>
-            <disable-http>no</disable-http>
-          </service>
-          <idle-timeout>30</idle-timeout>
-          <api-key-lifetime>0</api-key-lifetime>
-          <ntp-servers>
-            <primary-ntp-server>
-              <ntp-server-address>193.204.114.232</ntp-server-address>
-            </primary-ntp-server>
-          </ntp-servers>
-          <snmp-setting>
-            <access-setting>
-              <version><v2c><snmp-community-string>public_ro</snmp-community-string></v2c></version>
-            </access-setting>
-          </snmp-setting>
-          <update-schedule>
-            <threats><recurring><daily><at>02:00</at><action>download-and-install</action></daily></recurring></threats>
-            <anti-virus><recurring><hourly><action>download-only</action></hourly></recurring></anti-virus>
-            <wildfire><recurring><real-time/></recurring></wildfire>
-          </update-schedule>
-          <device-telemetry>
-            <device-health-performance>yes</device-health-performance>
-            <product-usage>yes</product-usage>
-            <threat-prevention>no</threat-prevention>
-          </device-telemetry>
-        </system>
-        <high-availability>
-          <enabled>yes</enabled>
-          <group>
-            <group-id>10</group-id>
-            <configuration-synchronization><enabled>yes</enabled></configuration-synchronization>
-            <election-option>
-              <preemptive>yes</preemptive>
-              <passive-link-state>shutdown</passive-link-state>
-            </election-option>
-            <monitoring>
-              <link-monitoring><enabled>yes</enabled></link-monitoring>
-              <path-monitoring><enabled>no</enabled></path-monitoring>
-            </monitoring>
-          </group>
-        </high-availability>
-      </deviceconfig>
-      <network>
-        <profiles>
-          <interface-management-profile>
-            <entry name="MGMT-LAN-PROFILE">
-              <https>yes</https>
-              <ssh>yes</ssh>
-              <http>yes</http>
-              <telnet>no</telnet>
-              <ping>yes</ping>
-            </entry>
-          </interface-management-profile>
-          <zone-protection-profile>
-            <entry name="ZP-UNTRUST-EDGE">
-              <flood>
-                <tcp-syn><red><alarm-rate>10000</alarm-rate><activate-rate>10000</activate-rate><maximal-rate>40000</maximal-rate></red><enable>yes</enable></tcp-syn>
-                <udp><enable>yes</enable></udp>
-                <icmp><enable>yes</enable></icmp>
-              </flood>
-              <scan>
-                <entry name="8001"><action><block-ip><track-by>source</track-by><duration>300</duration></block-ip></action><interval>2</interval><threshold>100</threshold></entry>
-                <entry name="8002"><action><alert/></action><interval>10</interval><threshold>100</threshold></entry>
-              </scan>
-              <discard-ip-spoof>yes</discard-ip-spoof>
-              <discard-overlapping-tcp-segment-mismatch>yes</discard-overlapping-tcp-segment-mismatch>
-              <tcp-reject-non-syn>yes</tcp-reject-non-syn>
-            </entry>
-          </zone-protection-profile>
-          <ike-crypto-profiles>
-            <entry name="IKE-LEGACY-BRANCH">
-              <hash><member>sha1</member><member>sha256</member></hash>
-              <dh-group><member>group2</member><member>group14</member></dh-group>
-              <encryption><member>3des</member><member>aes-256-cbc</member></encryption>
-            </entry>
-          </ike-crypto-profiles>
-          <ipsec-crypto-profiles>
-            <entry name="IPSEC-CORP-GCM">
-              <esp>
-                <authentication><member>none</member></authentication>
-                <encryption><member>aes-256-gcm</member></encryption>
-              </esp>
-              <dh-group>group20</dh-group>
-            </entry>
-          </ipsec-crypto-profiles>
-        </profiles>
-      </network>
-      <vsys>
-        <entry name="vsys1">
-          <zone>
-            <entry name="Trust-LAN">
-              <network><layer3><member>ethernet1/2</member></layer3></network>
-              <enable-user-identification>yes</enable-user-identification>
-            </entry>
-            <entry name="Untrust-WAN">
-              <network>
-                <layer3><member>ethernet1/1</member></layer3>
-                <zone-protection-profile>ZP-UNTRUST-EDGE</zone-protection-profile>
-              </network>
-            </entry>
-            <entry name="DMZ-Prod">
-              <network><layer3><member>ethernet1/3</member></layer3></network>
-              <enable-user-identification>no</enable-user-identification>
-            </entry>
-          </zone>
-          <profile-group>
-            <entry name="SPG-CORP-STRICT">
-              <virus><member>AV-CORP</member></virus>
-              <spyware><member>AS-STRICT</member></spyware>
-              <vulnerability><member>VP-STRICT</member></vulnerability>
-              <url-filtering><member>URL-CORP</member></url-filtering>
-              <wildfire-analysis><member>WF-ALL</member></wildfire-analysis>
-            </entry>
-          </profile-group>
-          <profiles>
-            <virus>
-              <entry name="AV-CORP">
-                <decoder>
-                  <entry name="http"><action>reset-both</action><wildfire-action>reset-both</wildfire-action><mlav-action>reset-both</mlav-action></entry>
-                  <entry name="smb"><action>reset-both</action><wildfire-action>reset-both</wildfire-action></entry>
-                  <entry name="ftp"><action>reset-both</action><wildfire-action>reset-both</wildfire-action></entry>
-                  <entry name="smtp"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
-                  <entry name="imap"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
-                  <entry name="pop3"><action>alert</action><wildfire-action>alert</wildfire-action></entry>
-                </decoder>
-              </entry>
-            </virus>
-            <spyware>
-              <entry name="AS-STRICT">
-                <botnet-domains>
-                  <sinkhole>
-                    <ipv4-address>pan-sinkhole-default-ip</ipv4-address>
-                    <ipv6-address>::1</ipv6-address>
-                  </sinkhole>
-                  <dns-security-categories>
-                    <entry name="pan-dns-sec-c2"><action>sinkhole</action></entry>
-                    <entry name="pan-dns-sec-malware"><action>sinkhole</action></entry>
-                  </dns-security-categories>
-                </botnet-domains>
-                <rules>
-                  <entry name="Block-Crit-High">
-                    <severity><member>critical</member><member>high</member></severity>
-                    <action><reset-both/></action>
-                  </entry>
-                  <entry name="Alert-Med">
-                    <severity><member>medium</member></severity>
-                    <action><alert/></action>
-                  </entry>
-                </rules>
-              </entry>
-            </spyware>
-            <vulnerability>
-              <entry name="VP-STRICT">
-                <rules>
-                  <entry name="Block-Crit-High-Med">
-                    <severity><member>critical</member><member>high</member><member>medium</member></severity>
-                    <action><reset-both/></action>
-                  </entry>
-                </rules>
-              </entry>
-            </vulnerability>
-            <url-filtering>
-              <entry name="URL-CORP">
-                <block>
-                  <member>malware</member>
-                  <member>phishing</member>
-                  <member>command-and-control</member>
-                  <member>ransomware</member>
-                </block>
-                <alert>
-                  <member>newly-registered-domain</member>
-                  <member>dynamic-dns</member>
-                </alert>
-                <credential-enforcement>
-                  <mode><disabled/></mode>
-                </credential-enforcement>
-              </entry>
-            </url-filtering>
-            <wildfire-analysis>
-              <entry name="WF-ALL">
-                <rules>
-                  <entry name="Forward-All">
-                    <application><member>any</member></application>
-                    <file-type><member>any</member></file-type>
-                    <direction>both</direction>
-                    <analysis>public-cloud</analysis>
-                  </entry>
-                </rules>
-              </entry>
-            </wildfire-analysis>
-            <log-settings>
-              <entry name="LF-STRATA-LOGGING">
-                <match-list>
-                  <entry name="Traffic-To-Strata">
-                    <log-type>traffic</log-type>
-                    <send-to-panorama>yes</send-to-panorama>
-                  </entry>
-                </match-list>
-              </entry>
-            </log-settings>
-          </profiles>
-          <rulebase>
-            <security>
-              <rules>
-                <entry name="Allow-HQ-Web-SaaS">
-                  <from><member>Trust-LAN</member></from>
-                  <to><member>Untrust-WAN</member></to>
-                  <source><member>10.10.0.0/16</member></source>
-                  <destination><member>any</member></destination>
-                  <source-user><member>known-user</member></source-user>
-                  <application><member>ssl</member><member>web-browsing</member><member>ms-office365-base</member></application>
-                  <service><member>application-default</member></service>
-                  <action>allow</action>
-                  <profile-setting><group><member>SPG-CORP-STRICT</member></group></profile-setting>
-                  <log-start>no</log-start>
-                  <log-end>yes</log-end>
-                  <log-setting>LF-STRATA-LOGGING</log-setting>
-                  <description>Navigazione HTTPS e SaaS utenti autenticati</description>
-                  <tag><member>Outbound-Web</member></tag>
-                </entry>
-                <entry name="Allow-Vendor-Jumpbox-Temp">
-                  <from><member>Trust-LAN</member></from>
-                  <to><member>DMZ-Prod</member></to>
-                  <source><member>10.10.99.0/24</member></source>
-                  <destination><member>172.16.20.0/24</member></destination>
-                  <source-user><member>any</member></source-user>
-                  <application><member>any</member></application>
-                  <service><member>any</member></service>
-                  <action>allow</action>
-                  <log-start>yes</log-start>
-                  <log-end>yes</log-end>
-                </entry>
-                <entry name="Allow-DMZ-Linux-Patching">
-                  <from><member>DMZ-Prod</member></from>
-                  <to><member>Untrust-WAN</member></to>
-                  <source><member>172.16.20.0/24</member></source>
-                  <destination><member>any</member></destination>
-                  <application><member>apt-get</member><member>dns</member><member>ntp</member></application>
-                  <service><member>application-default</member></service>
-                  <action>allow</action>
-                  <profile-setting><group><member>SPG-CORP-STRICT</member></group></profile-setting>
-                  <log-start>no</log-start>
-                  <log-end>no</log-end>
-                  <description>Aggiornamento repository Linux DMZ</description>
-                </entry>
-                <entry name="Explicit-CleanUp-Deny">
-                  <from><member>any</member></from>
-                  <to><member>any</member></to>
-                  <source><member>any</member></source>
-                  <destination><member>any</member></destination>
-                  <application><member>any</member></application>
-                  <service><member>any</member></service>
-                  <action>deny</action>
-                  <log-end>yes</log-end>
-                  <log-setting>LF-STRATA-LOGGING</log-setting>
-                  <description>Blocco esplicito finale con telemetria</description>
-                  <tag><member>CleanUp</member></tag>
-                </entry>
-              </rules>
-            </security>
-            <default-security-rules>
-              <rules>
-                <entry name="intrazone-default"><action>allow</action><log-end>no</log-end></entry>
-                <entry name="interzone-default"><action>deny</action><log-end>yes</log-end><log-setting>LF-STRATA-LOGGING</log-setting></entry>
-              </rules>
-            </default-security-rules>
-            <decryption>
-              <rules>
-                <entry name="Bypass-Healthcare-Finance">
-                  <from><member>Trust-LAN</member></from>
-                  <to><member>Untrust-WAN</member></to>
-                  <category><member>financial-services</member><member>health-and-medicine</member></category>
-                  <action>no-decrypt</action>
-                </entry>
-              </rules>
-            </decryption>
-          </rulebase>
-        </entry>
-      </vsys>
-    </entry>
-  </devices>
-</config>`;
-
-      // ======================================================================
       // 2. STATO CENTRALE DELL'APPLICAZIONE
       // ======================================================================
       const state = {
         activeTab: 'dashboard',
         scriptLang: 'powershell',
-        xmlContent: DEMO_RUNNING_CONFIG_XML,
-        xmlSourcePath: 'opt/pancfg/mgmt/saved-configs/running-config.xml',
-        tarEntriesCount: 64,
-        fileName: 'tsf_PA450-HQ-EDGE-01_11.2.3.tgz (Demo)',
-        originLabel: 'Motore BPA Locale (Demo PA-450)',
-        deviceMeta: {
-          hostname: 'PA450-HQ-EDGE-01',
-          family: '400',
-          model: 'PA-450',
-          serial: '021201089451',
-          version: '11.2.3'
-        },
+        xmlContent: '',
+        xmlSourcePath: '',
+        tarEntriesCount: 0,
+        fileName: '',
+        originLabel: '',
+        deviceMeta: { hostname: '', family: '', model: '', serial: '', version: '' },
         checks: [],
-        expandedIds: new Set(['BPA-POL-001', 'BPA-DEV-001']),
+        expandedIds: new Set(),
+        objectView: {},
+        showAllObjects: new Set(),
         filters: {
           search: '',
           category: 'ALL',
@@ -1331,11 +1023,11 @@
 
       function parseDeviceMetadata(xmlString, sysInfoText) {
         const meta = {
-          hostname: 'NGFW-PANOS',
-          family: '400',
-          model: 'PA-450',
-          serial: '000000000000',
-          version: '11.1.0'
+          hostname: '',
+          family: '',
+          model: '',
+          serial: '',
+          version: ''
         };
 
         if (xmlString) {
@@ -2534,86 +2226,231 @@
         return String(v);
       }
 
-      function parsePostureApiJson(jsonObj) {
-        const found = findPostureNode(jsonObj);
-        if (!found) {
-          throw new Error('JSON non riconosciuto: nessun nodo con i risultati dei controlli (best_practices/checks/results). Struttura ricevuta: ' + describeJsonShape(jsonObj));
-        }
-        const { bp, root } = found;
+      function humanizeKey(k) {
+        return String(k)
+          .replace(/[_-]+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/\b\w/g, (ch) => ch.toUpperCase());
+      }
 
+      /** Converte qualsiasi valore in testo leggibile (mai JSON grezzo). */
+      function formatValue(v, depth = 0) {
+        v = maybeParseJsonString(v);
+        if (v === null || v === undefined || v === '') return '';
+        if (typeof v !== 'object') return String(v).trim();
+        if (depth > 3) return '';
+        if (Array.isArray(v)) return v.map((x) => formatValue(x, depth + 1)).filter(Boolean).join('; ');
+        const entries = Object.entries(v).filter(([, x]) => formatValue(x, depth + 1));
+        if (entries.length === 1) return formatValue(entries[0][1], depth + 1);
+        return entries
+          .map(([k, x]) => {
+            const t = formatValue(x, depth + 1);
+            return t ? `${humanizeKey(k)}: ${t}` : '';
+          })
+          .filter(Boolean)
+          .join(' · ');
+      }
+
+      function firstText(...vals) {
+        for (const v of vals) {
+          const t = formatValue(v);
+          if (t) return t;
+        }
+        return '';
+      }
+
+      function normSection(s) {
+        const l = String(s || '').toLowerCase();
+        if (/polic|rule/.test(l)) return 'Policies';
+        if (/\bha\b|high.?avail|telemetry|log|syslog|snmp|netflow/.test(l)) return 'Telemetry & HA';
+        if (/zone|interface|vpn|ike|ipsec|tunnel|rout|network|dos/.test(l)) return 'Network';
+        if (/object|profile|address|service|application|tag|edl|url|group|custom/.test(l)) return 'Objects';
+        return 'Device';
+      }
+
+      function normSev(s) {
+        const l = String(s || '').toLowerCase();
+        if (l.includes('crit')) return 'Critical';
+        if (l.includes('high')) return 'High';
+        if (l.includes('low') || l.includes('info')) return 'Low';
+        return 'Medium';
+      }
+
+      const GENERIC_PATH_KEYS = new Set(['data', 'result', 'results', 'report', 'best_practices', 'bestpractices', 'items', 'bpa_result', 'bparesult', 'downloaded_report']);
+
+      /**
+       * Raccoglie gli oggetti PostureCheckResult della specifica OpenAPI ufficiale
+       * ({ configuration, warnings: [{ check_id, check_name, check_type, check_passed, ... }] })
+       * ovunque si trovino nel report, ricordando il percorso (sezione / tipo oggetto).
+       */
+      function collectPostureResults(rootObj) {
+        const found = [];
+        const isWarning = (w) => w && typeof w === 'object' && (w.check_id != null || w.check_name);
+        const walk = (node, path, depth) => {
+          node = maybeParseJsonString(node);
+          if (!node || typeof node !== 'object' || depth > 12) return;
+          if (Array.isArray(node)) {
+            node.forEach((n) => walk(n, path, depth + 1));
+            return;
+          }
+          if (Array.isArray(node.warnings) && node.warnings.some(isWarning)) {
+            found.push({ result: node, path });
+            return;
+          }
+          for (const [k, v] of Object.entries(node)) {
+            if ((v && typeof v === 'object') || (typeof v === 'string' && /^\s*[[{]/.test(v))) walk(v, path.concat(k), depth + 1);
+          }
+        };
+        walk(rootObj, [], 0);
+        return found;
+      }
+
+      /** Raggruppa i risultati per controllo: una raccomandazione con l'elenco degli oggetti valutati. */
+      function aggregatePostureResults(found) {
+        const byKey = new Map();
+        const bump = (map, k) => k && map.set(k, (map.get(k) || 0) + 1);
+
+        for (const { result, path } of found) {
+          const meaningful = path.filter((k) => !GENERIC_PATH_KEYS.has(String(k).toLowerCase()));
+          const typeKey = meaningful[meaningful.length - 1] || firstText(result.object_type, result.type) || 'configuration';
+          const sectionKey = meaningful.length > 1 ? meaningful[0] : '';
+          const cfg = maybeParseJsonString(result.configuration) || {};
+          const objName =
+            firstText(cfg.name, cfg['@name'], cfg.rule_name, cfg.display_name, cfg.object_name, result.name, cfg.uuid) || '(senza nome)';
+          const location = firstText(cfg.location, cfg.folder, cfg.device_group, cfg.vsys, cfg.snippet, cfg.device);
+          const objRemediation = formatValue(result.summary_remediation);
+          const objNotes = formatValue(result.notes);
+
+          for (const w of result.warnings) {
+            if (!w || typeof w !== 'object') continue;
+            const id = w.check_id != null ? String(w.check_id) : firstText(w.check_name) || 'N/D';
+            const key = `${typeKey}::${id}`;
+            let chk = byKey.get(key);
+            if (!chk) {
+              chk = {
+                id,
+                typeKey,
+                sectionKey,
+                name: firstText(w.check_name) || `Controllo ${id}`,
+                severityRaw: firstText(w.check_type, w.severity),
+                objects: [],
+                messages: new Map(),
+                remediations: new Map()
+              };
+              byKey.set(key, chk);
+            }
+            const excluded = w.user_excluded === true || w.check_excluded === true;
+            const passed = typeof w.check_passed === 'boolean' ? w.check_passed : String(w.status || '').toLowerCase() === 'pass';
+            const message = firstText(w.check_message, w.message);
+            const status = excluded ? 'excluded' : passed ? 'pass' : 'fail';
+            chk.objects.push({ name: objName, location, message, status, remediation: objRemediation, notes: objNotes });
+            if (status === 'fail') {
+              bump(chk.messages, message);
+              bump(chk.remediations, objRemediation);
+            }
+          }
+        }
+
+        const mostCommon = (m) => ([...m.entries()].sort((a, b) => b[1] - a[1])[0] || [''])[0];
+        return [...byKey.values()].map((chk) => {
+          const failed = chk.objects.filter((o) => o.status === 'fail').length;
+          const passed = chk.objects.filter((o) => o.status === 'pass').length;
+          const excluded = chk.objects.length - failed - passed;
+          const total = chk.objects.length;
+          const exclNote = excluded ? `, ${excluded} esclus${excluded === 1 ? 'o' : 'i'}` : '';
+          return {
+            id: chk.id,
+            section: normSection(`${chk.sectionKey} ${chk.typeKey}`),
+            configType: humanizeKey(chk.typeKey),
+            name: chk.name,
+            verdict: failed > 0 ? 'FAIL' : 'PASS',
+            severity: normSev(chk.severityRaw),
+            evidence:
+              failed > 0
+                ? `${failed} di ${total} oggetti non conformi${exclNote}.`
+                : `Tutti gli oggetti valutati sono conformi (${passed}${exclNote}).`,
+            detail: mostCommon(chk.messages) || (chk.objects.find((o) => o.message) || {}).message || '',
+            impact: '',
+            remediation: mostCommon(chk.remediations),
+            guiPath: '',
+            reference: 'Strata Cloud Manager Posture API',
+            objects: chk.objects,
+            stats: { total, failed, passed, excluded }
+          };
+        });
+      }
+
+      /** Normalizza un controllo "piatto" (formati legacy / altri tool) senza mai esporre JSON grezzo. */
+      function normalizeFlatCheck(item, secKey, cfgKey, seq) {
+        let verdict;
+        if (typeof item.check_passed === 'boolean') verdict = item.check_passed ? 'PASS' : 'FAIL';
+        else if (typeof item.passed === 'boolean') verdict = item.passed ? 'PASS' : 'FAIL';
+        else {
+          const v = firstText(item.verdict, item.status, item.result).toUpperCase();
+          verdict = ['PASS', 'PASSED', 'TRUE', 'COMPLIANT'].includes(v) ? 'PASS' : ['WARN', 'WARNING', 'NOTE'].includes(v) ? 'WARNING' : 'FAIL';
+        }
+        return {
+          id: firstText(item.check_id, item.id) || 'SCM-' + String(seq).padStart(3, '0'),
+          section: normSection(firstText(item.section) || `${secKey || ''} ${cfgKey || ''}`),
+          configType: humanizeKey(firstText(item.config_type) || cfgKey || 'Posture Check'),
+          name: firstText(item.check_name, item.name, item.title, item.description) || `Controllo ${seq}`,
+          verdict,
+          severity: normSev(firstText(item.severity, item.check_type) || (verdict === 'FAIL' ? 'High' : 'Medium')),
+          evidence: firstText(item.evidence, item.check_message, item.message, item.warnings) || `Esito: ${verdict}`,
+          detail: '',
+          impact: firstText(item.rationale, item.impact, item.risk),
+          remediation: firstText(item.recommendation, item.remediation, item.summary_remediation),
+          guiPath: firstText(item.gui_path, item.ui_path, item.location),
+          reference: firstText(item.framework, item.reference) || 'Strata Cloud Manager Posture API'
+        };
+      }
+
+      function parsePostureApiJson(jsonObj) {
+        const root = maybeParseJsonString(jsonObj);
+        const deviceInfo =
+          (root && (root.device_info || root.deviceInfo || (root.data && root.data.device_info) || (root.report && root.report.device_info))) || null;
+
+        // 1. Export nativo di Strata BPA Studio (re-import senza perdita di dati)
+        if (root && root.format === 'strata-bpa-studio' && Array.isArray(root.checks)) {
+          const checks = root.checks.filter((c) => c && typeof c === 'object' && c.name);
+          if (!checks.length) throw new Error('Il file export non contiene controlli.');
+          return { checks, deviceInfo };
+        }
+
+        // 2. Report ufficiale Posture API: oggetti { configuration, warnings[] }
+        const found = collectPostureResults(root);
+        if (found.length) {
+          const checks = aggregatePostureResults(found);
+          if (checks.length) return { checks, deviceInfo };
+        }
+
+        // 3. Fallback: formati piatti con check_id / check_name per elemento
+        const node = findPostureNode(root);
+        if (!node) {
+          throw new Error(
+            'JSON non riconosciuto: nessun risultato dei controlli trovato. Struttura ricevuta: ' + describeJsonShape(jsonObj)
+          );
+        }
         const out = [];
         let seq = 1;
-
-        const normSection = (s) => {
-          const l = String(s || '').toLowerCase();
-          if (l.includes('polic')) return 'Policies';
-          if (l.includes('object') || l.includes('profile')) return 'Objects';
-          if (l.includes('network') || l.includes('zone') || l.includes('vpn')) return 'Network';
-          if (l.includes('telemetry') || l.includes('ha') || l.includes('high')) return 'Telemetry & HA';
-          return 'Device';
-        };
-
-        const normSev = (s) => {
-          const l = String(s || '').toLowerCase();
-          if (l.includes('crit')) return 'Critical';
-          if (l.includes('high')) return 'High';
-          if (l.includes('low')) return 'Low';
-          return 'Medium';
-        };
-
-        const normVerdict = (item) => {
-          if (typeof item.check_passed === 'boolean') return item.check_passed ? 'PASS' : 'FAIL';
-          if (typeof item.passed === 'boolean') return item.passed ? 'PASS' : 'FAIL';
-          const v = String(item.verdict || item.status || item.result || '').toUpperCase();
-          if (['PASS', 'PASSED', 'TRUE', 'COMPLIANT'].includes(v)) return 'PASS';
-          if (['WARN', 'WARNING', 'NOTE'].includes(v)) return 'WARNING';
-          return 'FAIL';
-        };
-
-        const addEntry = (item, secKey, cfgKey) => {
-          if (!item || typeof item !== 'object') return;
-          const warns = Array.isArray(item.warnings)
-            ? item.warnings.map((w) => (typeof w === 'string' ? w : w.message || JSON.stringify(w)))
-            : [];
-          const verdict = normVerdict(item);
-          out.push({
-            id: String(item.check_id || item.id || 'SCM-' + String(seq++).padStart(3, '0')),
-            section: normSection(item.section || secKey),
-            configType: String(item.config_type || cfgKey || 'Posture Check').replace(/_/g, ' '),
-            name: String(item.check_name || item.name || item.title || item.description || `${cfgKey} Check`),
-            verdict,
-            severity: normSev(item.severity || (verdict === 'FAIL' ? 'High' : 'Medium')),
-            evidence: String(item.evidence || warns.join(' | ') || item.rule_name || `Verdetto API: ${verdict}`),
-            impact: String(item.rationale || item.impact || item.risk || 'Valutazione cloud eseguita da Strata Cloud Manager Posture API.'),
-            guiPath: String(item.gui_path || item.ui_path || item.location || `${secKey || 'NGFW'} > ${cfgKey || 'Config'}`),
-            remediation: String(item.recommendation || item.remediation || warns[0] || 'Applicare la Best Practice Palo Alto Networks.'),
-            reference: String(item.framework || 'Strata Cloud Manager Posture API')
-          });
-        };
-
-        if (Array.isArray(bp)) {
-          bp.forEach((it) => addEntry(it, it.section, it.config_type));
-        } else {
-          Object.entries(bp).forEach(([secKey, secVal]) => {
-            if (Array.isArray(secVal)) {
-              secVal.forEach((it) => addEntry(it, secKey, secKey));
-            } else if (secVal && typeof secVal === 'object') {
+        const add = (it, s, c) => it && typeof it === 'object' && out.push(normalizeFlatCheck(it, s, c, seq++));
+        if (Array.isArray(node.bp)) node.bp.forEach((it) => add(it, it && it.section, it && it.config_type));
+        else {
+          Object.entries(node.bp).forEach(([secKey, secVal]) => {
+            if (Array.isArray(secVal)) secVal.forEach((it) => add(it, secKey, secKey));
+            else if (secVal && typeof secVal === 'object') {
               Object.entries(secVal).forEach(([cfgKey, cfgVal]) => {
-                if (Array.isArray(cfgVal)) cfgVal.forEach((it) => addEntry(it, secKey, cfgKey));
-                else if (cfgVal && typeof cfgVal === 'object') addEntry(cfgVal, secKey, cfgKey);
+                if (Array.isArray(cfgVal)) cfgVal.forEach((it) => add(it, secKey, cfgKey));
+                else add(cfgVal, secKey, cfgKey);
               });
             }
           });
         }
-
         if (!out.length) {
           throw new Error('JSON riconosciuto ma senza controlli leggibili. Struttura ricevuta: ' + describeJsonShape(jsonObj));
         }
-
-        return {
-          checks: out,
-          deviceInfo: root.device_info || root.deviceInfo || (jsonObj && jsonObj.device_info) || null
-        };
+        return { checks: out, deviceInfo: deviceInfo || node.root.device_info || null };
       }
 
       // ======================================================================
@@ -2827,22 +2664,31 @@ echo "Salvato bpa-result-${host}.json"`;
 
       function syncMetadataUI() {
         const m = state.deviceMeta;
-        document.getElementById('meta-hostname').textContent = m.hostname;
-        document.getElementById('meta-model-badge').textContent = `${m.model} (Family ${m.family})`;
-        document.getElementById('meta-version-badge').textContent = `PAN-OS ${m.version}`;
-        document.getElementById('meta-serial').textContent = m.serial;
-        document.getElementById('meta-origin').textContent = state.originLabel;
-        document.getElementById('meta-filename').textContent = state.fileName;
+        const dash = (v) => (v ? String(v) : '—');
+        const hasData = state.checks.length > 0 || !!state.xmlContent;
+
+        document.getElementById('meta-hostname').textContent = m.hostname || (hasData ? 'Dispositivo senza hostname' : 'Nessun dispositivo caricato');
+        const modelBadge = document.getElementById('meta-model-badge');
+        modelBadge.textContent = m.model ? `${m.model}${m.family ? ` (Family ${m.family})` : ''}` : '';
+        modelBadge.classList.toggle('hidden', !m.model);
+        const verBadge = document.getElementById('meta-version-badge');
+        verBadge.textContent = m.version ? `PAN-OS ${m.version}` : '';
+        verBadge.classList.toggle('hidden', !m.version);
+        document.getElementById('meta-serial').textContent = dash(m.serial);
+        document.getElementById('meta-origin').textContent = dash(state.originLabel);
+        document.getElementById('meta-filename').textContent = dash(state.fileName);
         document.getElementById('nav-checks-badge').textContent = String(state.checks.length);
 
         // Inspector tab
-        document.getElementById('inspect-xml-path').textContent = state.xmlSourcePath || 'N/A (JSON Import)';
-        document.getElementById('inspect-xml-size').textContent = state.xmlContent ? formatBytes(state.xmlContent.length) : '0 B';
-        document.getElementById('inspect-tar-count').textContent = `${state.tarEntriesCount} voci`;
-        document.getElementById('inspect-hw-summary').textContent = `${m.model} / ${m.family} / ${m.serial}`;
+        document.getElementById('inspect-xml-path').textContent = state.xmlSourcePath || '—';
+        document.getElementById('inspect-xml-size').textContent = state.xmlContent ? formatBytes(state.xmlContent.length) : '—';
+        document.getElementById('inspect-tar-count').textContent = state.tarEntriesCount ? `${state.tarEntriesCount} voci` : '—';
+        document.getElementById('inspect-hw-summary').textContent = m.model || m.serial ? `${dash(m.model)} / ${dash(m.family)} / ${dash(m.serial)}` : '—';
         document.getElementById('inspect-xml-preview').textContent = state.xmlContent
           ? state.xmlContent.slice(0, 900) + '\n... [troncato nell\'anteprima]'
-          : '// Report caricato da JSON Posture API';
+          : state.checks.length
+          ? '// Report caricato da JSON / Posture API'
+          : '// Nessun file caricato';
 
         // Sync form campi Posture API
         document.getElementById('scm-meta-family').value = m.family;
@@ -2851,7 +2697,7 @@ echo "Salvato bpa-result-${host}.json"`;
         document.getElementById('scm-meta-version').value = m.version;
 
         document.getElementById('print-timestamp').textContent =
-          'Generato il ' + new Date().toLocaleString('it-IT') + ' • Host: ' + m.hostname;
+          'Generato il ' + new Date().toLocaleString('it-IT') + (m.hostname ? ' • Host: ' + m.hostname : '');
       }
 
       function renderKpis() {
@@ -2944,7 +2790,8 @@ echo "Salvato bpa-result-${host}.json"`;
             if (['PASS', 'FAIL', 'WARNING'].includes(state.filters.verdict) && c.verdict !== state.filters.verdict) return false;
             if (state.filters.severity !== 'ALL' && c.severity !== state.filters.severity) return false;
             if (q) {
-              const hay = `${c.id} ${c.section} ${c.configType} ${c.name} ${c.evidence} ${c.remediation} ${c.reference}`.toLowerCase();
+              const objNames = c.objects ? c.objects.map((o) => `${o.name} ${o.location}`).join(' ') : '';
+              const hay = `${c.id} ${c.section} ${c.configType} ${c.name} ${c.evidence} ${c.detail || ''} ${c.remediation} ${c.reference} ${objNames}`.toLowerCase();
               if (!hay.includes(q)) return false;
             }
             return true;
@@ -2952,14 +2799,168 @@ echo "Salvato bpa-result-${host}.json"`;
           .sort((a, b) => {
             if (vOrder[b.verdict] !== vOrder[a.verdict]) return vOrder[b.verdict] - vOrder[a.verdict];
             if (sOrder[b.severity] !== sOrder[a.severity]) return sOrder[b.severity] - sOrder[a.severity];
-            return a.id.localeCompare(b.id);
+            const fa = a.stats ? a.stats.failed : 0;
+            const fb = b.stats ? b.stats.failed : 0;
+            if (fb !== fa) return fb - fa;
+            return String(a.name).localeCompare(String(b.name));
           });
+      }
+
+      const SECTION_ORDER = ['Policies', 'Objects', 'Network', 'Device', 'Telemetry & HA'];
+      const SECTION_LABEL = {
+        Policies: 'Policies',
+        Objects: 'Objects & Profili',
+        Network: 'Network',
+        Device: 'Device & Management',
+        'Telemetry & HA': 'Telemetry & HA'
+      };
+      const SEV_BADGE = {
+        Critical: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+        High: 'bg-pan-orange/15 text-orange-300 border-pan-orange/35',
+        Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+        Low: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
+      };
+      const VERDICT_UI = {
+        PASS: { label: 'Conforme', dot: 'bg-emerald-400', pill: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35' },
+        WARNING: { label: 'Attenzione', dot: 'bg-amber-400', pill: 'bg-amber-500/15 text-amber-300 border-amber-500/35' },
+        FAIL: { label: 'Da correggere', dot: 'bg-rose-500', pill: 'bg-rose-500/15 text-rose-300 border-rose-500/35' }
+      };
+      const OBJECTS_PAGE = 20;
+
+      function renderInfoBlock(title, body, tone, extraHtml = '') {
+        if (!body && !extraHtml) return '';
+        return `<div class="rounded-lg bg-pan-card/70 border border-pan-border/80 p-3">
+          <p class="text-[10px] font-bold uppercase tracking-wider ${tone}">${escapeHtml(title)}</p>
+          ${body ? `<p class="mt-1 text-[13px] leading-relaxed text-slate-200 print-text-dark whitespace-pre-line">${escapeHtml(body)}</p>` : ''}
+          ${extraHtml}
+        </div>`;
+      }
+
+      function renderObjectsTable(c) {
+        const s = c.stats;
+        const tabs = [
+          { key: 'fail', label: 'Non conformi', count: s.failed, tone: 'text-rose-300' },
+          { key: 'pass', label: 'Conformi', count: s.passed, tone: 'text-emerald-300' },
+          { key: 'excluded', label: 'Esclusi', count: s.excluded, tone: 'text-slate-300' }
+        ].filter((t) => t.count > 0);
+        if (!tabs.length) return '';
+
+        let view = state.objectView[c.key];
+        if (!tabs.some((t) => t.key === view)) view = tabs[0].key;
+        const rows = c.objects.filter((o) => o.status === view);
+        const showAll = state.showAllObjects.has(c.key);
+        const visible = showAll ? rows : rows.slice(0, OBJECTS_PAGE);
+
+        const showLocation = rows.some((o) => o.location);
+        const showMessage = rows.some((o) => o.message && o.message !== c.detail);
+        const showRemediation = rows.some((o) => o.remediation && o.remediation !== c.remediation);
+
+        const tabsHtml = tabs
+          .map((t) => {
+            const active = t.key === view;
+            return `<button type="button" data-objview="${escapeHtml(c.key)}|${t.key}"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                active ? 'bg-pan-surface border border-pan-border ' + t.tone : 'text-slate-400 hover:text-slate-200'
+              }">${t.label} <span class="ml-1 font-mono">${t.count}</span></button>`;
+          })
+          .join('');
+
+        const th = (label) => `<th class="px-3 py-2 text-left text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</th>`;
+        const rowsHtml = visible
+          .map(
+            (o) => `<tr class="border-t border-pan-border/60 align-top">
+              <td class="px-3 py-2 font-mono text-[12px] text-slate-100 print-text-dark break-all">${escapeHtml(o.name)}</td>
+              ${showLocation ? `<td class="px-3 py-2 text-slate-400 print-text-muted break-all">${escapeHtml(o.location || '—')}</td>` : ''}
+              ${showMessage ? `<td class="px-3 py-2 text-slate-300 print-text-muted">${escapeHtml(o.message || '—')}</td>` : ''}
+              ${showRemediation ? `<td class="px-3 py-2 text-slate-300 print-text-muted">${escapeHtml(o.remediation || '—')}</td>` : ''}
+            </tr>`
+          )
+          .join('');
+
+        const more =
+          rows.length > OBJECTS_PAGE
+            ? `<button type="button" data-showall="${escapeHtml(c.key)}" class="mt-2 text-xs font-semibold text-pan-cyan hover:underline cursor-pointer no-print">
+                ${showAll ? 'Mostra meno' : `Mostra tutti i ${rows.length} oggetti`}
+              </button>`
+            : '';
+
+        return `<div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Oggetti valutati (${s.total})</p>
+            <div class="flex flex-wrap gap-1 p-1 rounded-xl bg-pan-bg border border-pan-border no-print">${tabsHtml}</div>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-pan-border/80">
+            <table class="w-full text-xs">
+              <thead class="bg-pan-card/80"><tr>
+                ${th('Oggetto')}${showLocation ? th('Posizione') : ''}${showMessage ? th('Dettaglio') : ''}${showRemediation ? th('Remediation') : ''}
+              </tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          ${more}
+        </div>`;
+      }
+
+      function renderCheckCard(c) {
+        const isOpen = state.expandedIds.has(c.key);
+        const v = VERDICT_UI[c.verdict] || VERDICT_UI.FAIL;
+        const s = c.stats;
+
+        let summary;
+        if (s && s.total) {
+          const pct = Math.round((s.failed / s.total) * 100);
+          summary = `<span class="inline-flex items-center gap-2">
+              <span class="w-20 h-1.5 rounded-full bg-pan-bg border border-pan-border/60 overflow-hidden">
+                <span class="block h-full ${s.failed ? 'bg-rose-500' : 'bg-emerald-500'}" style="width:${s.failed ? pct : 100}%"></span>
+              </span>
+              <span>${s.failed ? `${s.failed}/${s.total} oggetti non conformi` : `${s.total} oggetti conformi`}</span>
+            </span>`;
+        } else {
+          summary = `<span class="line-clamp-1">${escapeHtml(c.evidence)}</span>`;
+        }
+
+        const howTo = c.guiPath
+          ? `<p class="mt-2 text-[11px] text-slate-400">Percorso: <span class="font-mono text-amber-300 print-text-dark">${escapeHtml(c.guiPath)}</span></p>`
+          : '';
+        const blocks = [
+          renderInfoBlock('Esito', c.evidence, c.verdict === 'PASS' ? 'text-emerald-400' : 'text-rose-400'),
+          renderInfoBlock('Dettaglio del controllo', c.detail, 'text-pan-cyan'),
+          renderInfoBlock('Perché è importante', c.impact, 'text-amber-400'),
+          renderInfoBlock('Come intervenire', c.remediation, 'text-emerald-400', howTo)
+        ].filter(Boolean);
+
+        return `<article class="rounded-xl bg-pan-surface border border-pan-border overflow-hidden shadow-sm print-card">
+          <button type="button" data-toggle-id="${escapeHtml(c.key)}" aria-expanded="${isOpen}"
+            class="w-full text-left px-4 sm:px-5 py-3.5 flex items-start gap-3 hover:bg-white/[0.02] transition-colors cursor-pointer">
+            <span class="mt-1.5 w-2.5 h-2.5 rounded-full shrink-0 ${v.dot}" aria-hidden="true"></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-semibold text-white leading-snug print-text-dark">${escapeHtml(c.name)}</span>
+              <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400 print-text-muted">
+                <span class="font-medium text-slate-300">${escapeHtml(c.configType)}</span>
+                <span class="font-mono">#${escapeHtml(c.id)}</span>
+                ${summary}
+              </span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold border ${SEV_BADGE[c.severity] || SEV_BADGE.Medium}">${escapeHtml(c.severity)}</span>
+              <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${v.pill}">${v.label}</span>
+              <svg class="w-4 h-4 text-slate-400 transition-transform no-print ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </button>
+          <div class="check-details-panel ${isOpen ? '' : 'hidden'} border-t border-pan-border bg-pan-bg/60 px-4 sm:px-5 py-4 space-y-4">
+            <div class="sm:hidden"><span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold border ${SEV_BADGE[c.severity] || SEV_BADGE.Medium}">Severità: ${escapeHtml(c.severity)}</span></div>
+            ${blocks.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">${blocks.join('')}</div>` : ''}
+            ${s && s.total ? renderObjectsTable(c) : ''}
+            ${c.reference ? `<p class="text-[11px] text-slate-500">Fonte: ${escapeHtml(c.reference)}</p>` : ''}
+          </div>
+        </article>`;
       }
 
       function renderChecksList() {
         const list = getFilteredChecks();
-        document.getElementById('filtered-counter-text').textContent =
-          `Visualizzati ${list.length} controlli su ${state.checks.length}`;
+        document.getElementById('filtered-counter-text').textContent = `Visualizzati ${list.length} controlli su ${state.checks.length}`;
 
         const container = document.getElementById('checks-list-container');
         if (list.length === 0) {
@@ -2970,89 +2971,20 @@ echo "Salvato bpa-result-${host}.json"`;
           return;
         }
 
-        const sevBadgeClass = {
-          Critical: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
-          High: 'bg-pan-orange/15 text-orange-300 border-pan-orange/35',
-          Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-          Low: 'bg-sky-500/15 text-sky-300 border-sky-500/35'
-        };
-
-        const verdictPill = (v) => {
-          if (v === 'PASS') {
-            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">&#10003; PASS</span>';
-          }
-          if (v === 'WARNING') {
-            return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">&#9888; WARNING</span>';
-          }
-          return '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-500/35">&#10005; FAIL</span>';
-        };
-
-        container.innerHTML = list
-          .map((c) => {
-            const isOpen = state.expandedIds.has(c.id);
-            const leftAccent =
-              c.verdict === 'PASS'
-                ? 'border-l-emerald-500'
-                : c.verdict === 'WARNING'
-                ? 'border-l-amber-500'
-                : 'border-l-rose-500';
-
-            return `<article class="rounded-xl bg-pan-surface border border-pan-border border-l-4 ${leftAccent} overflow-hidden shadow-md print-card">
-              <button type="button" data-toggle-id="${escapeHtml(c.id)}"
-                class="w-full text-left px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white/[0.02] transition-colors cursor-pointer">
-                <div class="space-y-1 pr-2">
-                  <div class="flex flex-wrap items-center gap-2 text-[11px]">
-                    <span class="font-mono font-bold text-pan-cyan">${escapeHtml(c.id)}</span>
-                    <span class="px-2 py-0.5 rounded bg-pan-card border border-pan-border text-slate-300 font-semibold">${escapeHtml(c.section)}</span>
-                    <span class="text-slate-400">${escapeHtml(c.configType)}</span>
-                  </div>
-                  <h4 class="text-sm font-bold text-white print-text-dark">${escapeHtml(c.name)}</h4>
-                  <p class="text-xs text-slate-400 print-text-muted line-clamp-1">${escapeHtml(c.evidence)}</p>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
-                  <span class="px-2.5 py-1 rounded-md text-[11px] font-bold border ${sevBadgeClass[c.severity] || sevBadgeClass.Medium}">
-                    ${escapeHtml(c.severity)}
-                  </span>
-                  ${verdictPill(c.verdict)}
-                  <svg class="w-4 h-4 text-slate-400 transition-transform no-print ${isOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </button>
-
-              <div class="check-details-panel ${isOpen ? 'block' : 'hidden'} px-4 sm:px-5 py-4 bg-pan-bg/65 border-t border-pan-border grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div class="space-y-2.5">
-                  <div>
-                    <span class="font-bold uppercase tracking-wider text-[10px] text-pan-cyan">Evidenza Rilevata nel TSF / XML</span>
-                    <p class="mt-0.5 text-slate-200 print-text-dark font-mono text-[11.5px] bg-pan-card/80 p-2.5 rounded-lg border border-pan-border/80">${escapeHtml(c.evidence)}</p>
-                  </div>
-                  <div>
-                    <span class="font-bold uppercase tracking-wider text-[10px] text-rose-400">Impatto di Sicurezza</span>
-                    <p class="mt-0.5 text-slate-300 print-text-muted">${escapeHtml(c.impact)}</p>
-                  </div>
-                </div>
-
-                <div class="space-y-2.5">
-                  <div>
-                    <span class="font-bold uppercase tracking-wider text-[10px] text-emerald-400">Remediation Raccomandata</span>
-                    <p class="mt-0.5 text-slate-200 print-text-dark">${escapeHtml(c.remediation)}</p>
-                  </div>
-                  <div class="flex flex-wrap gap-4 pt-1">
-                    <div>
-                      <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Percorso GUI PAN-OS / SCM</span>
-                      <p class="mt-0.5 font-mono text-[11px] text-amber-300 print-text-dark">${escapeHtml(c.guiPath)}</p>
-                    </div>
-                    <div>
-                      <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Framework / Benchmark</span>
-                      <p class="mt-0.5 text-slate-300 print-text-muted font-semibold">${escapeHtml(c.reference)}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </article>`;
-          })
-          .join('');
+        container.innerHTML = SECTION_ORDER.map((sec) => {
+          const items = list.filter((c) => c.section === sec);
+          if (!items.length) return '';
+          const open = items.filter((c) => c.verdict !== 'PASS').length;
+          return `<section class="space-y-2">
+            <header class="flex flex-wrap items-baseline justify-between gap-2 px-1">
+              <h3 class="text-sm font-bold text-white print-text-dark">${escapeHtml(SECTION_LABEL[sec] || sec)}</h3>
+              <span class="text-xs text-slate-400 print-text-muted">
+                ${open ? `<strong class="text-rose-300">${open} da correggere</strong> · ` : ''}${items.length} controlli
+              </span>
+            </header>
+            ${items.map(renderCheckCard).join('')}
+          </section>`;
+        }).join('');
       }
 
       function renderScriptBox() {
@@ -3060,9 +2992,14 @@ echo "Salvato bpa-result-${host}.json"`;
       }
 
       function renderAll() {
+        const hasChecks = state.checks.length > 0;
+        document.getElementById('dashboard-empty').classList.toggle('hidden', hasChecks);
+        document.getElementById('dashboard-content').classList.toggle('hidden', !hasChecks);
         syncMetadataUI();
-        renderKpis();
-        renderChecksList();
+        if (hasChecks) {
+          renderKpis();
+          renderChecksList();
+        }
         renderScriptBox();
       }
 
@@ -3081,7 +3018,7 @@ echo "Salvato bpa-result-${host}.json"`;
             const parsed = JSON.parse(await file.text());
             const { checks, deviceInfo } = parsePostureApiJson(parsed);
             if (!checks.length) throw new Error('Nessun controllo trovato nel file JSON.');
-            state.checks = checks;
+            setChecks(checks);
             state.xmlContent = '';
             state.xmlSourcePath = file.name;
             state.tarEntriesCount = checks.length;
@@ -3142,7 +3079,7 @@ echo "Salvato bpa-result-${host}.json"`;
             state.fileName = file.name;
             state.originLabel = 'Motore BPA Locale (Config XML)';
             state.deviceMeta = meta;
-            state.checks = checks;
+            setChecks(checks);
 
             renderAll();
             switchTab('dashboard');
@@ -3169,7 +3106,7 @@ echo "Salvato bpa-result-${host}.json"`;
           state.fileName = file.name;
           state.originLabel = 'Motore BPA Locale (TSF Estratto)';
           state.deviceMeta = meta;
-          state.checks = checks;
+          setChecks(checks);
 
           renderAll();
           switchTab('dashboard');
@@ -3377,7 +3314,7 @@ echo "Salvato bpa-result-${host}.json"`;
             if (pollJson.status === 'COMPLETED') {
               state.lastApiRawResponse = pollJson;
               const checks = await resolveCompletedBpaResult(pollJson, { token, wrapUrl, signal: ctrl.signal });
-              state.checks = checks;
+              setChecks(checks);
               state.originLabel = `Strata Posture API Live (${taskId.slice(0, 8)})`;
               updateStepPills(5);
               renderAll();
@@ -3413,46 +3350,46 @@ echo "Salvato bpa-result-${host}.json"`;
         URL.revokeObjectURL(url);
       }
 
+      function ensureReportLoaded() {
+        if (state.checks.length) return true;
+        showBanner('error', 'Nessun report disponibile', 'Carica un file o esegui la Posture API prima di esportare.');
+        return false;
+      }
+
+      function reportBaseName() {
+        return (state.deviceMeta.hostname || 'report').replace(/[^\w.-]+/g, '_');
+      }
+
       function exportCsv() {
+        if (!ensureReportLoaded()) return;
         const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-        const header = 'Section,ConfigType,CheckId,CheckName,Verdict,Severity,Evidence,Recommendation,GuiPath';
-        const lines = state.checks.map((c) =>
-          [c.section, c.configType, c.id, c.name, c.verdict, c.severity, c.evidence, c.remediation, c.guiPath].map(q).join(',')
-        );
+        const header = 'Section,ConfigType,CheckId,CheckName,Verdict,Severity,Evidence,Detail,Recommendation,GuiPath,ObjectsNonCompliant,ObjectsTotal,NonCompliantObjects';
+        const lines = state.checks.map((c) => {
+          const failedNames = c.objects ? c.objects.filter((o) => o.status === 'fail').map((o) => o.name) : [];
+          const names = failedNames.slice(0, 200).join('; ') + (failedNames.length > 200 ? ` (+${failedNames.length - 200})` : '');
+          return [
+            c.section, c.configType, c.id, c.name, c.verdict, c.severity, c.evidence, c.detail || c.impact || '', c.remediation, c.guiPath,
+            c.stats ? c.stats.failed : '', c.stats ? c.stats.total : '', names
+          ].map(q).join(',');
+        });
         const csv = '\uFEFF' + [header, ...lines].join('\r\n');
-        downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `BPA_Report_${state.deviceMeta.hostname}.csv`);
+        downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `BPA_Report_${reportBaseName()}.csv`);
       }
 
       function exportJson() {
-        const nested = {};
-        state.checks.forEach((c) => {
-          const sKey = c.section.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-          const tKey = c.configType.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-          if (!nested[sKey]) nested[sKey] = {};
-          if (!nested[sKey][tKey]) nested[sKey][tKey] = [];
-          nested[sKey][tKey].push({
-            check_id: c.id,
-            check_name: c.name,
-            verdict: c.verdict,
-            check_passed: c.verdict === 'PASS',
-            severity: c.severity,
-            evidence: c.evidence,
-            rationale: c.impact,
-            recommendation: c.remediation,
-            gui_path: c.guiPath,
-            framework: c.reference
-          });
-        });
-
+        if (!ensureReportLoaded()) return;
         const payload = {
-          status: 'COMPLETED',
+          format: 'strata-bpa-studio',
+          version: 2,
           generated_at: new Date().toISOString(),
+          origin: state.originLabel,
+          source_file: state.fileName,
           device_info: state.deviceMeta,
-          best_practices: nested
+          checks: state.checks.map(({ key, ...rest }) => rest)
         };
         downloadBlob(
           new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
-          `bpa-result-${state.deviceMeta.hostname}.json`
+          `bpa-report-${reportBaseName()}.json`
         );
       }
 
@@ -3476,18 +3413,15 @@ echo "Salvato bpa-result-${host}.json"`;
       }
 
       // ======================================================================
-      // 11. REGISTRAZIONE EVENT LISTENERS & AVVIO AUTOMATICO DEMO PA-450
+      // 11. REGISTRAZIONE EVENT LISTENERS
       // ======================================================================
-      function loadDefaultDemo() {
-        state.xmlContent = DEMO_RUNNING_CONFIG_XML;
-        state.xmlSourcePath = 'opt/pancfg/mgmt/saved-configs/running-config.xml';
-        state.tarEntriesCount = 64;
-        state.fileName = 'tsf_PA450-HQ-EDGE-01_11.2.3.tgz (Demo)';
-        state.originLabel = 'Motore BPA Locale (Demo PA-450)';
-        state.deviceMeta = parseDeviceMetadata(DEMO_RUNNING_CONFIG_XML, DEMO_SYSTEM_INFO);
-        state.checks = evaluatePanOs45Checks(DEMO_RUNNING_CONFIG_XML);
-        state.expandedIds = new Set(['BPA-POL-001', 'BPA-DEV-001']);
-        renderAll();
+      /** Imposta i controlli correnti assegnando a ciascuno una chiave univoca per l'interfaccia. */
+      function setChecks(checks) {
+        checks.forEach((c, i) => (c.key = 'chk-' + i));
+        state.checks = checks;
+        state.expandedIds = new Set();
+        state.objectView = {};
+        state.showAllObjects = new Set();
       }
 
       document.addEventListener('DOMContentLoaded', () => {
@@ -3525,13 +3459,6 @@ echo "Salvato bpa-result-${host}.json"`;
           }
         });
 
-        // Demo reset button
-        document.getElementById('btn-load-demo').addEventListener('click', () => {
-          loadDefaultDemo();
-          switchTab('dashboard');
-          showBanner('success', 'Demo PA-450 Caricata', 'Ripristinata configurazione dimostrativa PAN-OS 11.2.3 con 45 controlli valutati.');
-        });
-
         // Banner close
         document.getElementById('status-close').addEventListener('click', () => {
           document.getElementById('status-banner').classList.add('hidden');
@@ -3565,7 +3492,7 @@ echo "Salvato bpa-result-${host}.json"`;
 
         // Expand / Collapse
         document.getElementById('btn-expand-all').addEventListener('click', () => {
-          getFilteredChecks().forEach((c) => state.expandedIds.add(c.id));
+          getFilteredChecks().forEach((c) => state.expandedIds.add(c.key));
           renderChecksList();
         });
         document.getElementById('btn-collapse-all').addEventListener('click', () => {
@@ -3573,6 +3500,22 @@ echo "Salvato bpa-result-${host}.json"`;
           renderChecksList();
         });
         document.getElementById('checks-list-container').addEventListener('click', (e) => {
+          const viewBtn = e.target.closest('[data-objview]');
+          if (viewBtn) {
+            const [key, view] = viewBtn.getAttribute('data-objview').split('|');
+            state.objectView[key] = view;
+            state.showAllObjects.delete(key);
+            renderChecksList();
+            return;
+          }
+          const allBtn = e.target.closest('[data-showall]');
+          if (allBtn) {
+            const key = allBtn.getAttribute('data-showall');
+            if (state.showAllObjects.has(key)) state.showAllObjects.delete(key);
+            else state.showAllObjects.add(key);
+            renderChecksList();
+            return;
+          }
           const btn = e.target.closest('[data-toggle-id]');
           if (!btn) return;
           const id = btn.getAttribute('data-toggle-id');
@@ -3581,18 +3524,28 @@ echo "Salvato bpa-result-${host}.json"`;
           renderChecksList();
         });
 
+        // Azioni stato vuoto
+        document.querySelectorAll('[data-empty-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (btn.getAttribute('data-empty-action') === 'upload') fileInput.click();
+            else switchTab('api');
+          });
+        });
+
         // Export buttons
         document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
         document.getElementById('btn-export-json').addEventListener('click', exportJson);
-        document.getElementById('btn-print-pdf').addEventListener('click', () => window.print());
+        document.getElementById('btn-print-pdf').addEventListener('click', () => {
+          if (ensureReportLoaded()) window.print();
+        });
         document.getElementById('btn-download-xml').addEventListener('click', () => {
           if (!state.xmlContent) {
-            showBanner('error', 'XML Non Disponibile', 'Il report corrente proviene da un file JSON e non include un running-config.xml.');
+            showBanner('error', 'XML non disponibile', 'Nessun running-config.xml caricato: carica un TSF o un file XML.');
             return;
           }
           downloadBlob(
             new Blob([state.xmlContent], { type: 'application/xml;charset=utf-8' }),
-            `running-config-${state.deviceMeta.hostname}.xml`
+            `running-config-${reportBaseName()}.xml`
           );
         });
 
@@ -3634,8 +3587,8 @@ echo "Salvato bpa-result-${host}.json"`;
           if (state.apiAbortController) state.apiAbortController.abort();
         });
 
-        // Caricamento iniziale immediato Demo PA-450
-        loadDefaultDemo();
+        // Stato iniziale: nessun report caricato
+        renderAll();
       });
     })();
   </script>
