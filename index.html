@@ -1054,14 +1054,135 @@
           .replace(/'/g, '&#39;');
       }
 
-      async function gunzipUint8(uint8Array) {
+      /**
+       * Lettore a stream con coda di byte: permette di leggere/saltare porzioni
+       * di un ReadableStream senza mai materializzare l'intero archivio in RAM.
+       * Necessario per TSF molto grandi (>200 MB compressi, spesso >2 GB
+       * decompressi), che altrimenti superano il limite di ArrayBuffer/heap del tab.
+       */
+      class StreamByteQueue {
+        constructor(stream) {
+          this.reader = stream.getReader();
+          this.chunks = [];
+          this.head = 0; // offset di lettura nel primo chunk
+          this.length = 0; // byte disponibili in coda
+          this.done = false;
+        }
+
+        async pull() {
+          if (this.done) return false;
+          const { done, value } = await this.reader.read();
+          if (done) {
+            this.done = true;
+            return false;
+          }
+          if (value && value.byteLength) {
+            this.chunks.push(value);
+            this.length += value.byteLength;
+          }
+          return true;
+        }
+
+        /** Garantisce almeno n byte in coda (o meno se lo stream termina). */
+        async ensure(n) {
+          while (this.length < n && (await this.pull())) {}
+          return this.length >= n;
+        }
+
+        /** Copia fino a n byte dalla testa della coda senza consumarli. */
+        peek(n) {
+          const out = new Uint8Array(Math.min(n, this.length));
+          let written = 0;
+          let head = this.head;
+          for (let i = 0; i < this.chunks.length && written < out.length; i++) {
+            const c = this.chunks[i];
+            const take = Math.min(c.byteLength - head, out.length - written);
+            out.set(c.subarray(head, head + take), written);
+            written += take;
+            head = 0;
+          }
+          return out;
+        }
+
+        /** Scarta n byte dalla testa della coda (già bufferizzati). */
+        drop(n) {
+          while (n > 0 && this.chunks.length) {
+            const c = this.chunks[0];
+            const avail = c.byteLength - this.head;
+            if (n < avail) {
+              this.head += n;
+              this.length -= n;
+              return;
+            }
+            n -= avail;
+            this.length -= avail;
+            this.chunks.shift();
+            this.head = 0;
+          }
+        }
+
+        /** Legge e consuma fino a n byte (meno se lo stream termina prima). */
+        async read(n) {
+          await this.ensure(n);
+          const out = this.peek(n);
+          this.drop(out.length);
+          return out;
+        }
+
+        /** Salta n byte senza trattenerli in memoria. Ritorna i byte saltati. */
+        async skip(n) {
+          let skipped = 0;
+          while (skipped < n) {
+            if (this.length === 0 && !(await this.pull())) break;
+            const step = Math.min(n - skipped, this.length);
+            this.drop(step);
+            skipped += step;
+          }
+          return skipped;
+        }
+
+        /** Decodifica come testo UTF-8 tutto il contenuto residuo dello stream. */
+        async readAllText() {
+          const decoder = new TextDecoder('utf-8', { fatal: false });
+          let text = '';
+          const flushQueued = () => {
+            for (const c of this.chunks.splice(0)) {
+              text += decoder.decode(c.subarray(this.head), { stream: true });
+              this.head = 0;
+            }
+            this.length = 0;
+          };
+          flushQueued();
+          while (await this.pull()) flushQueued();
+          return text + decoder.decode();
+        }
+
+        cancel() {
+          try {
+            this.reader.cancel();
+          } catch (_) {}
+        }
+      }
+
+      function gunzipStream(stream) {
         if (typeof DecompressionStream === 'undefined') {
           throw new Error('Il browser non supporta DecompressionStream("gzip"). Usa Chrome, Edge, Firefox o Safari aggiornati.');
         }
-        const ds = new DecompressionStream('gzip');
-        const decompressedStream = new Blob([uint8Array]).stream().pipeThrough(ds);
-        const buf = await new Response(decompressedStream).arrayBuffer();
-        return new Uint8Array(buf);
+        return stream.pipeThrough(new DecompressionStream('gzip'));
+      }
+
+      /** Inoltra lo stream invariato notificando i byte letti (per la barra di avanzamento). */
+      function withProgress(stream, onBytes) {
+        let total = 0;
+        return stream.pipeThrough(
+          new TransformStream({
+            transform(chunk, controller) {
+              total += chunk.byteLength;
+              onBytes(total);
+              controller.enqueue(chunk);
+            }
+          })
+        );
       }
 
       async function gzipStringToUint8(text) {
@@ -1094,10 +1215,12 @@
 
       /**
        * Esplora i blocchi da 512 byte di un archivio TAR Palo Alto TSF
-       * supportando USTAR prefix, GNU LongLink ('L') e POSIX PAX ('x')
+       * supportando USTAR prefix, GNU LongLink ('L') e POSIX PAX ('x').
+       * Lavora in streaming: vengono trattenuti in memoria solo gli header e i
+       * file di interesse (running-config.xml, show system info); tutto il resto
+       * (log, core dump, ecc.) viene saltato senza essere bufferizzato.
        */
-      function extractPanTsfFromTar(tarBytes) {
-        let offset = 0;
+      async function extractPanTsfFromTarStream(queue) {
         let gnuLongName = null;
         let paxPath = null;
         let totalFiles = 0;
@@ -1106,65 +1229,80 @@
         let fallbackXml = null;
         let fallbackXmlPath = '';
         let systemInfoText = '';
+        const SYSINFO_SLICE = 180000;
         const decoder = new TextDecoder('utf-8', { fatal: false });
 
-        while (offset + 512 <= tarBytes.length) {
+        while (true) {
+          const header = await queue.read(512);
+          if (header.length < 512) break;
+
           let allZero = true;
           for (let i = 0; i < 512; i++) {
-            if (tarBytes[offset + i] !== 0) {
+            if (header[i] !== 0) {
               allZero = false;
               break;
             }
           }
-          if (allZero) {
-            offset += 512;
-            continue;
-          }
+          if (allZero) continue;
 
-          const name = readTarString(tarBytes, offset, 100);
-          const size = parseTarOctal(tarBytes, offset + 124, 12);
-          const typeFlag = tarBytes[offset + 156] ? String.fromCharCode(tarBytes[offset + 156]) : '0';
-          const magic = readTarString(tarBytes, offset + 257, 6);
-          const prefix = magic.startsWith('ustar') ? readTarString(tarBytes, offset + 345, 155) : '';
+          const name = readTarString(header, 0, 100);
+          const size = parseTarOctal(header, 124, 12);
+          const typeFlag = header[156] ? String.fromCharCode(header[156]) : '0';
+          const magic = readTarString(header, 257, 6);
+          const prefix = magic.startsWith('ustar') ? readTarString(header, 345, 155) : '';
 
           const fullPath = paxPath || gnuLongName || (prefix ? prefix + '/' + name : name);
           gnuLongName = null;
           paxPath = null;
 
-          const dataStart = offset + 512;
-          const dataEnd = Math.min(tarBytes.length, dataStart + size);
+          const padded = Math.ceil(size / 512) * 512;
+          let consumed = 0; // byte dell'entry già letti dalla coda
 
           if (typeFlag === 'L') {
-            gnuLongName = readTarString(tarBytes, dataStart, size);
+            const data = await queue.read(size);
+            consumed = data.length;
+            gnuLongName = readTarString(data, 0, data.length);
           } else if (typeFlag === 'x' || typeFlag === 'g') {
-            const paxRaw = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
-            const m = paxRaw.match(/\d+\spath=([^\n]+)\n/);
+            const data = await queue.read(size);
+            consumed = data.length;
+            const m = decoder.decode(data).match(/\d+\spath=([^\n]+)\n/);
             if (m && m[1]) paxPath = m[1].trim();
           } else if (typeFlag === '0' || typeFlag === '\0' || typeFlag === '') {
             totalFiles++;
             const lower = fullPath.toLowerCase();
 
-            if (lower.endsWith('running-config.xml') && size > 50) {
-              primaryXml = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
-              primaryXmlPath = fullPath;
-            } else if (
+            const isPrimary = lower.endsWith('running-config.xml') && size > 50;
+            const isFallback =
+              !isPrimary &&
               !primaryXml &&
               !fallbackXml &&
               (lower.includes('saved-configs/') || lower.endsWith('.merged-running-config.xml')) &&
               lower.endsWith('.xml') &&
-              size > 80
-            ) {
-              fallbackXml = decoder.decode(tarBytes.subarray(dataStart, dataEnd));
-              fallbackXmlPath = fullPath;
-            }
-
-            if (
+              size > 80;
+            const isSysInfo =
               (lower.includes('techsupport') && (lower.endsWith('.txt') || lower.includes('cli'))) ||
               lower.endsWith('sdb.txt') ||
-              lower.endsWith('system-info.txt')
-            ) {
-              const sliceEnd = Math.min(dataEnd, dataStart + 180000);
-              const textChunk = decoder.decode(tarBytes.subarray(dataStart, sliceEnd));
+              lower.endsWith('system-info.txt');
+
+            if (isPrimary || isFallback) {
+              const data = await queue.read(size);
+              consumed = data.length;
+              const xml = decoder.decode(data);
+              if (isPrimary) {
+                primaryXml = xml;
+                primaryXmlPath = fullPath;
+              } else {
+                fallbackXml = xml;
+                fallbackXmlPath = fullPath;
+              }
+              if (isSysInfo) {
+                const textChunk = xml.slice(0, SYSINFO_SLICE);
+                if (/model:|serial:|sw-version:|cfg\.platform/.test(textChunk)) systemInfoText += '\n' + textChunk;
+              }
+            } else if (isSysInfo) {
+              const data = await queue.read(Math.min(size, SYSINFO_SLICE));
+              consumed = data.length;
+              const textChunk = decoder.decode(data);
               if (
                 textChunk.includes('model:') ||
                 textChunk.includes('serial:') ||
@@ -1176,7 +1314,9 @@
             }
           }
 
-          offset = dataStart + Math.ceil(size / 512) * 512;
+          // Salta il resto dei dati dell'entry + padding a 512 byte
+          const remaining = padded - consumed;
+          if (remaining > 0 && (await queue.skip(remaining)) < remaining) break;
         }
 
         return {
@@ -2870,13 +3010,11 @@ echo "Salvato bpa-result-${host}.json"`;
         const lower = file.name.toLowerCase();
         showBanner('loading', 'Elaborazione file in corso...', `Lettura di "${file.name}" (${formatBytes(file.size)}) nella memoria del browser...`);
 
+        let queue = null;
         try {
-          const buf = await file.arrayBuffer();
-          const bytes = new Uint8Array(buf);
-
           // Caso A: JSON Posture API
           if (lower.endsWith('.json')) {
-            const parsed = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+            const parsed = JSON.parse(await file.text());
             const { checks, deviceInfo } = parsePostureApiJson(parsed);
             if (!checks.length) throw new Error('Nessun controllo trovato nel file JSON.');
             state.checks = checks;
@@ -2900,18 +3038,37 @@ echo "Salvato bpa-result-${host}.json"`;
             return;
           }
 
-          // Decompressione GZIP se presente magic number 0x1f 0x8b
-          const isGzip = bytes.length > 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-          let payload = bytes;
-          if (isGzip || lower.endsWith('.tgz') || lower.endsWith('.gz')) {
-            showBanner('loading', 'Decompressione GZIP Nativa...', 'Estrazione stream compresso tramite DecompressionStream("gzip")...');
-            payload = await gunzipUint8(bytes);
-          }
+          // Il file NON viene mai caricato per intero in RAM: lo si legge come stream
+          // (file.stream()), decomprimendo e analizzando il TAR al volo. Un TSF da
+          // >200 MB può superare i 2 GB decompresso e mandare in crash il tab.
+          const magicBytes = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+          const isGzip = magicBytes.length === 2 && magicBytes[0] === 0x1f && magicBytes[1] === 0x8b;
 
-          // Verifica se il contenuto decompresso è direttamente XML
-          const head = new TextDecoder('utf-8', { fatal: false }).decode(payload.subarray(0, 300)).trimStart();
+          let phase = 'Lettura';
+          let lastUpdate = 0;
+          const fileSizeLabel = formatBytes(file.size);
+          let stream = withProgress(file.stream(), (readBytes) => {
+            const now = performance.now();
+            if (now - lastUpdate < 250) return;
+            lastUpdate = now;
+            const pct = file.size ? Math.min(100, Math.floor((readBytes / file.size) * 100)) : 0;
+            showBanner('loading', `${phase} in corso... ${pct}%`, `${formatBytes(readBytes)} di ${fileSizeLabel} elaborati in streaming da "${file.name}".`);
+          });
+          if (isGzip) {
+            phase = 'Decompressione GZIP e ispezione TAR';
+            showBanner('loading', 'Decompressione GZIP Nativa...', 'Estrazione in streaming tramite DecompressionStream("gzip")...');
+            stream = gunzipStream(stream);
+          } else if (lower.endsWith('.tgz') || lower.endsWith('.gz')) {
+            throw new Error('Il file ha estensione .tgz/.gz ma non è un archivio GZIP valido.');
+          }
+          queue = new StreamByteQueue(stream);
+
+          // Verifica se il contenuto (decompresso) è direttamente XML
+          await queue.ensure(300);
+          const head = new TextDecoder('utf-8', { fatal: false }).decode(queue.peek(300)).trimStart();
           if (head.startsWith('<?xml') || head.startsWith('<config') || lower.endsWith('.xml') || lower.endsWith('.xml.gz')) {
-            const xmlStr = new TextDecoder('utf-8', { fatal: false }).decode(payload);
+            phase = 'Lettura XML';
+            const xmlStr = await queue.readAllText();
             const meta = parseDeviceMetadata(xmlStr, '');
             const checks = evaluatePanOs45Checks(xmlStr);
 
@@ -2930,8 +3087,9 @@ echo "Salvato bpa-result-${host}.json"`;
           }
 
           // Altrimenti decodifica archivio TAR del Tech Support File (TSF)
+          if (!isGzip) phase = 'Ispezione archivio TAR';
           showBanner('loading', 'Ispezione Archivio TAR TSF...', 'Ricerca di running-config.xml e metadati show system info...');
-          const tarRes = extractPanTsfFromTar(payload);
+          const tarRes = await extractPanTsfFromTarStream(queue);
           if (!tarRes.xmlContent) {
             throw new Error(
               `Archivio TAR letto (${tarRes.totalFiles} file), ma non è stato trovato running-config.xml in saved-configs/. Verifica che sia un TSF NGFW completo.`
@@ -2957,7 +3115,12 @@ echo "Salvato bpa-result-${host}.json"`;
             `Ispezionati ${tarRes.totalFiles} file nel TSF, estratto "${tarRes.xmlPath}" per ${meta.hostname} (${meta.model}, PAN-OS ${meta.version}).`
           );
         } catch (err) {
-          showBanner('error', 'Errore Elaborazione File', err.message || 'Formato archivio non riconosciuto.');
+          if (queue) queue.cancel();
+          const msg =
+            err && err.name === 'RangeError'
+              ? `Memoria del browser insufficiente per elaborare "${file.name}" (${formatBytes(file.size)}).`
+              : (err && err.message) || 'Formato archivio non riconosciuto.';
+          showBanner('error', 'Errore Elaborazione File', msg);
         }
       }
 
